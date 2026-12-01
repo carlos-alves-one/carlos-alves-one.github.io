@@ -274,7 +274,7 @@ export default function Demos() {
           <div className="mt-6 pt-3 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-400">
             <span>Delivered as a spreadsheet you own — formulas unlocked, nothing rented.</span>
             <a
-              href="https://calendar.app.google/C1hnZvX1jpWYd2bv6"
+              href="/book/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-accent-300 hover:text-white font-semibold underline"

@@ -16,7 +16,7 @@ const steps = [
       'Written summary emailed within two working days',
       'No files sent, no recording, no hard sell',
     ],
-    cta: { href: 'https://calendar.app.google/C1hnZvX1jpWYd2bv6', label: 'Book the free walkthrough' },
+    cta: { href: '/book/', label: 'Book the free walkthrough' },
   },
   {
     n: '02',

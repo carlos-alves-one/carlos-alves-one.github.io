@@ -135,7 +135,7 @@ export function MovedTop() {
           <p>Show me one weekly report — a redacted copy is fine — and I'll show you 2–3 quick wins on the call. No cost, no obligation, nothing recorded.</p>
           <p style="margin-top:6px;font-size:13.5px">Mondays &amp; Fridays, 3–6pm UK time — another time? Just ask. I reply within one working day.</p>
         </div>
-        <a class="btn btn-primary" href="https://calendar.app.google/C1hnZvX1jpWYd2bv6" target="_blank" rel="noopener">Book the free walkthrough →</a>
+        <a class="btn btn-primary" href="/book/" target="_blank" rel="noopener">Book the free walkthrough →</a>
       </div></div>`} /></div>
 }
 export function MovedHow({ sector }: { sector: "hosp" | "health" }) {

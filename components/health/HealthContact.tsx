@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { FaEnvelope, FaLinkedin, FaMapMarkerAlt, FaClock, FaCalendarAlt, FaCheckCircle, FaPaperPlane } from 'react-icons/fa'
 
-const BOOKING_URL = 'https://calendar.app.google/C1hnZvX1jpWYd2bv6'
+const BOOKING_URL = '/book/'
 
 // No-backend form endpoint (FormSubmit): submissions are emailed to the
 // enquiry inbox. First submission triggers a one-time activation email to

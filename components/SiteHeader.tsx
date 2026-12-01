@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { FaBars, FaTimes, FaChevronRight } from 'react-icons/fa'
 
-const BOOKING_URL = 'https://calendar.app.google/C1hnZvX1jpWYd2bv6'
+const BOOKING_URL = '/book/'
 
 const audiences = [
   { href: '/hospitality-catering/', label: 'Hospitality & Catering' },

@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { FaBars, FaTimes, FaChevronRight } from 'react-icons/fa'
 
-const BOOKING_URL = 'https://calendar.app.google/C1hnZvX1jpWYd2bv6'
+const BOOKING_URL = '/book/'
 
 const navItems = [
   { id: 'services', label: 'Services' },

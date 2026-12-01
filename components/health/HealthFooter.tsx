@@ -1,6 +1,6 @@
 import { FaLinkedin, FaInstagram, FaEnvelope, FaCalendarAlt } from 'react-icons/fa'
 
-const BOOKING_URL = 'https://calendar.app.google/C1hnZvX1jpWYd2bv6'
+const BOOKING_URL = '/book/'
 
 export default function HealthFooter() {
   const currentYear = new Date().getFullYear()

@@ -154,7 +154,7 @@ export default function Services() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <a
-              href="https://calendar.app.google/C1hnZvX1jpWYd2bv6"
+              href="/book/"
               target="_blank"
               rel="noopener noreferrer"
               className="btn-accent text-sm"

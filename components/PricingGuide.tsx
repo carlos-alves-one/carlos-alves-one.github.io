@@ -1,7 +1,7 @@
 // Pricing guide, ported verbatim from the approved homepage draft.
 // No £ amount is published for stages 2 and 3 — none has been set.
 // Do not invent one here.
-const BOOKING_URL = 'https://calendar.app.google/C1hnZvX1jpWYd2bv6'
+const BOOKING_URL = '/book/'
 
 const stages = [
   {
