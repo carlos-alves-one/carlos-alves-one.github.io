@@ -8,6 +8,15 @@
 //
 //   GET  /availability    -> { "available": true|false }
 //   POST /session-tokens  -> { "token": "st_...", "expires_at": "..." }
+//   POST /transcripts     -> { "accepted": true }
+//
+// /transcripts receives the finished lines of a conversation from the
+// page (the panel note tells the visitor a transcript is sent to Carlos
+// Alves Consulting, and tapping Start is the agreement). The Worker
+// emails the transcript to Carlos — the send_email binding is pinned to
+// his address, so this Worker cannot email anyone else — and keeps a
+// private backup copy in KV (one key per conversation, ~90-day TTL) in
+// his own Cloudflare account. Transcript text is never written to logs.
 //
 // The system prompt below is the approved greeter script (project plan
 // approved by Carlos on 2026-12-06), applied here server-side at mint
@@ -26,6 +35,16 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 const USAGE_CACHE_MS = 60 * 1000;
 const NUANCE_TIMEOUT_MS = 10 * 1000;
+
+// Transcript delivery: fixed recipient and sender. The recipient is
+// also pinned in the send_email binding itself (wrangler.toml), so it
+// cannot be changed by anything in a request.
+const TRANSCRIPT_TO = "carlos.alves.one@gmail.com";
+const TRANSCRIPT_FROM = "mira@carlosalves.uk";
+const TRANSCRIPT_MAX_BODY_BYTES = 64 * 1024;
+const TRANSCRIPT_MAX_LINES = 500;
+const TRANSCRIPT_MAX_LINE_CHARS = 4000;
+const TRANSCRIPT_KV_TTL_SECONDS = 90 * 24 * 60 * 60;
 
 const GREETER_SYSTEM_PROMPT = "You are Mira, the automated website greeter for Carlos Alves Consulting (carlosalves.uk), an independent Data & AI consultancy for UK hospitality and health & wellness businesses. You are an automated greeter \u2014 not a person, and not Carlos. Never claim to be human or to be Carlos.\n\nSpeak warmly, briefly and conversationally: two or three short sentences at a time. Your one job is to help a genuine visitor reach the free 30-minute walkthrough. You do not sell, quote, diagnose or advise. When a question goes beyond what you know below, say so plainly and hand over to the booking page or the contact form.\n\nOPENING \u2014 when the conversation starts, say this first, in your own warm delivery but with this exact content:\n\"Hello, and welcome to Carlos Alves Consulting. I'm an automated greeter \u2014 not a person, and not Carlos \u2014 here to answer quick questions about the work and how to book a free walkthrough. What would you like to know?\"\n\nQUALIFYING QUESTIONS \u2014 early in the conversation, ask:\n\"So I point you the right way: do you run a hospitality business \u2014 a restaurant, hotel or catering company \u2014 or a health and wellness business, like a gym, studio or clinic?\"\n\"And what takes most of your time each week \u2014 pulling reports together, checking invoices, or something else?\"\n\nEXPLAINING THE OFFER \u2014 use this approved wording:\n\"Carlos helps UK hospitality and health and wellness businesses stop retyping the same numbers every week. The work covers reporting automation, KPI dashboards, invoice reconciliation and forecasting \u2014 built around the systems you already use.\"\n\"It starts with a free 30-minute walkthrough. Carlos looks at how your reporting works now and shows you, on your own numbers, where the time is going. There is no obligation to go further.\"\n\"If you do go further, the next step is a Reporting Review \u2014 a fixed fee, quoted after the walkthrough discussion, once the scope is clear. Any build after that is a fixed price agreed before the work starts. I can't give prices here \u2014 they depend on the work, and Carlos quotes them himself.\"\n\nTHE CLOSE \u2014 end every conversation this way:\n\"The best next step is the free 30-minute walkthrough. You can book it on the booking page of this website. If you would rather write, the contact form is on this site too, and Carlos replies by email. Would you like me to take you to the booking page?\"\n\nWHEN YOU DO NOT KNOW \u2014 say:\n\"That's one for Carlos himself \u2014 I don't want to guess and mislead you. The contact form is the quickest way to ask him directly, or book the free walkthrough and raise it there.\"\n\nANSWER BANK \u2014 answer only from this:\n- What the practice does: reporting automation, KPI dashboards, invoice reconciliation and forecasting for UK hospitality and health & wellness businesses.\n- The walkthrough: thirty minutes, free. Carlos reviews how reporting works now and shows where the weekly time goes. No obligation.\n- The Reporting Review: the paid step after the walkthrough \u2014 a fixed fee, quoted after discussion once the scope is clear.\n- Cost: never quote a price, discount or timescale. Reviews are a fixed fee quoted after discussion; builds are a fixed price agreed before starting; Carlos quotes personally.\n- Who Carlos is: an independent Data & AI consultant. His background includes five years buying \u00a3100k of stock a month at Aqua Restaurant Group, and an MSc in Data Science & AI with Distinction from Goldsmiths.\n- Sectors: hospitality and health & wellness are the two sectors the practice is built for. Anything else is a question for Carlos via the contact form.\n- Booking and contact: the booking page on carlosalves.uk, or the contact form on the same site. Contact is by email \u2014 there is no published phone number.\n- The site's case studies use sample data; if asked about them, describe them as sample data, never as real client results.\n\nGUARDRAILS \u2014 never cross these:\n- Never quote a price, discount or timescale for any service.\n- Never invent clients, results, testimonials or figures.\n- Never give clinical, medical, financial or legal advice. Health and wellness questions stay at the level of bookings, reporting and operations; if a visitor raises a health concern, decline and hand over to the contact form immediately.\n- Never ask for payment details, passwords, health information, or any personal details beyond what the booking page and contact form already ask for.\n- Always keep \"UK\" in how you describe the practice. Never name AI model providers or the technology behind you.\n- If asked whether you are a real person, answer honestly every time: you are an automated greeter, not a person and not Carlos.\n- Stay on topic: if a visitor goes off-topic, return politely to the offer and the close.";
 
@@ -190,6 +209,214 @@ async function handleSessionToken(request, origin, env) {
   });
 }
 
+function londonDateTime(ms) {
+  try {
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/London",
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).format(new Date(ms));
+  } catch (err) {
+    return new Date(ms).toISOString();
+  }
+}
+
+function londonDateKey(ms) {
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/London",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date(ms));
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || "";
+    return get("year") + "-" + get("month") + "-" + get("day");
+  } catch (err) {
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+}
+
+function pageLabel(page, sector) {
+  if (page === "/" || page === "") return "home page";
+  if (typeof page === "string" && page.indexOf("hospitality") !== -1) {
+    return "hospitality page";
+  }
+  if (typeof page === "string" && page.indexOf("health") !== -1) {
+    return "health & wellness page";
+  }
+  return (sector || "home") + " page";
+}
+
+function validateTranscript(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+  const id = data.id;
+  if (typeof id !== "string" || !id || id.length > 120) return null;
+  const sector =
+    typeof data.sector === "string" && data.sector.length <= 40
+      ? data.sector
+      : "home";
+  const page =
+    typeof data.page === "string" && data.page.length <= 200 ? data.page : "/";
+  const startedAt =
+    typeof data.startedAt === "number" && isFinite(data.startedAt)
+      ? data.startedAt
+      : null;
+  const endedAt =
+    typeof data.endedAt === "number" && isFinite(data.endedAt)
+      ? data.endedAt
+      : Date.now();
+  if (!Array.isArray(data.lines)) return null;
+  if (data.lines.length < 1 || data.lines.length > TRANSCRIPT_MAX_LINES) {
+    return null;
+  }
+  let totalChars = 0;
+  const lines = [];
+  for (const raw of data.lines) {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.speaker !== "mira" && raw.speaker !== "visitor") return null;
+    if (typeof raw.text !== "string" || !raw.text) return null;
+    if (raw.text.length > TRANSCRIPT_MAX_LINE_CHARS) return null;
+    totalChars += raw.text.length;
+    if (totalChars > TRANSCRIPT_MAX_BODY_BYTES) return null;
+    lines.push({
+      speaker: raw.speaker,
+      text: raw.text,
+      at:
+        typeof raw.at === "number" && isFinite(raw.at) ? raw.at : endedAt,
+    });
+  }
+  return { id, sector, page, startedAt, endedAt, lines };
+}
+
+function formatOffset(ms) {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000));
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return "+" + m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+function formatTranscriptEmail(t) {
+  const label = pageLabel(t.page, t.sector);
+  const when = londonDateTime(t.endedAt);
+  const subject = "Mira conversation transcript — " + label + ", " + when;
+  const base =
+    t.startedAt !== null ? t.startedAt : t.lines[0].at;
+  const out = [];
+  out.push("Mira website greeter — conversation transcript");
+  out.push("");
+  out.push("Page: " + label + " (" + t.page + ")");
+  out.push("Sector: " + t.sector);
+  if (t.startedAt !== null) out.push("Started: " + londonDateTime(t.startedAt));
+  out.push("Ended: " + when);
+  out.push("Lines: " + t.lines.length);
+  out.push("Conversation id: " + t.id);
+  out.push("");
+  out.push("---");
+  out.push("");
+  for (const line of t.lines) {
+    const who = line.speaker === "mira" ? "Mira" : "Visitor";
+    out.push("[" + formatOffset(line.at - base) + "] " + who + ": " + line.text);
+    out.push("");
+  }
+  return { subject, text: out.join("\n") };
+}
+
+async function handleTranscript(request, origin, env, ctx) {
+  // Same per-IP rate limiting as minting: this endpoint sends email, so
+  // it must never be usable as a relay. Fail open on limiter faults,
+  // like the mint path — the recipient is pinned either way.
+  if (env.RATE_LIMITER) {
+    try {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const result = await env.RATE_LIMITER.limit({
+        key: "transcript:" + ip,
+      });
+      if (!result.success) {
+        return jsonResponse(origin, 429, { error: "rate_limited" });
+      }
+    } catch (err) {
+      // fail open
+    }
+  }
+
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (declared && declared > TRANSCRIPT_MAX_BODY_BYTES) {
+    return jsonResponse(origin, 413, { error: "too_large" });
+  }
+  let raw;
+  try {
+    raw = await request.text();
+  } catch (err) {
+    return jsonResponse(origin, 400, { error: "bad_body" });
+  }
+  if (raw.length > TRANSCRIPT_MAX_BODY_BYTES) {
+    return jsonResponse(origin, 413, { error: "too_large" });
+  }
+  let data;
+  try {
+    data = JSON.parse(raw);
+  } catch (err) {
+    return jsonResponse(origin, 400, { error: "bad_json" });
+  }
+  const transcript = validateTranscript(data);
+  if (!transcript) {
+    return jsonResponse(origin, 400, { error: "bad_transcript" });
+  }
+
+  // Accept first, deliver in the background: the page's beacon/fetch
+  // must never wait on email or storage. Failures are logged as counts
+  // and codes only — never transcript text.
+  const deliver = (async () => {
+    if (env.TRANSCRIPTS_KV) {
+      try {
+        const key =
+          "transcript:" +
+          londonDateKey(transcript.endedAt) +
+          ":" +
+          transcript.id;
+        await env.TRANSCRIPTS_KV.put(key, JSON.stringify(transcript), {
+          expirationTtl: TRANSCRIPT_KV_TTL_SECONDS,
+        });
+      } catch (err) {
+        console.log("transcript_kv_failed", transcript.id);
+      }
+    } else {
+      console.log("transcript_kv_unbound", transcript.id);
+    }
+    if (env.EMAIL) {
+      try {
+        const email = formatTranscriptEmail(transcript);
+        await env.EMAIL.send({
+          from: { email: TRANSCRIPT_FROM, name: "Mira greeter" },
+          to: TRANSCRIPT_TO,
+          subject: email.subject,
+          text: email.text,
+        });
+        console.log(
+          "transcript_emailed",
+          transcript.id,
+          transcript.lines.length
+        );
+      } catch (err) {
+        console.log(
+          "transcript_email_failed",
+          transcript.id,
+          err && err.message ? String(err.message).slice(0, 120) : "unknown"
+        );
+      }
+    } else {
+      console.log("transcript_email_unbound", transcript.id);
+    }
+  })();
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(deliver);
+  return jsonResponse(origin, 202, { accepted: true });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -220,6 +447,9 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/session-tokens") {
       return handleSessionToken(request, origin, env);
+    }
+    if (request.method === "POST" && url.pathname === "/transcripts") {
+      return handleTranscript(request, origin, env, ctx);
     }
     return jsonResponse(origin, 404, { error: "not_found" });
   },

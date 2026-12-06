@@ -14,6 +14,12 @@
  *   (/greeter/greeter-live.js) is loaded only after a visitor clicks Start.
  * - Kill switch: /greeter-config.json "enabled": false hides the live
  *   panel on every page; the written greeter stays.
+ * - Transcript: the finished lines of a conversation (Mira's from the
+ *   bundle's onAgentLine, the visitor's from onUserLine) are collected in
+ *   memory and, when the conversation ends — or the tab closes — posted
+ *   once to the token service's /transcripts endpoint, which emails them
+ *   to Carlos (the panel note tells the visitor this and Start is the
+ *   agreement). A failed send is silent and never affects the page.
  * - Choice bar: a slim bar inside the site header (markup in the header,
  *   styles in greeter.css) offering "Look around the site" or "Talk to
  *   Mira". It is revealed only after the same config check below confirms
@@ -28,7 +34,7 @@
   "use strict";
 
   var CONFIG_URL = "/greeter-config.json";
-  var LIVE_BUNDLE_URL = "/greeter/greeter-live.js?v=20261206-bar1";
+  var LIVE_BUNDLE_URL = "/greeter/greeter-live.js?v=20261206-tr1";
   var PRE_CHECK_TIMEOUT_MS = 6000;
   var START_TIMEOUT_MS = 45000;
 
@@ -109,6 +115,79 @@
     var state = "checking";
     var startAttempted = false;
     var barStartWanted = false;
+
+    // Transcript collector: finished lines only, in arrival order, each
+    // stamped with the browser clock (the SDK events carry no timestamp).
+    var transcriptLines = [];
+    var conversationId = null;
+    var conversationStartedAt = null;
+    var transcriptSent = false;
+
+    function newConversationId() {
+      try {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") {
+          return window.crypto.randomUUID();
+        }
+      } catch (e) {}
+      return (
+        "conv-" +
+        Date.now().toString(36) +
+        "-" +
+        Math.floor(Math.random() * 1e9).toString(36)
+      );
+    }
+
+    function collectLine(speaker, text) {
+      if (typeof text !== "string" || !text) return;
+      transcriptLines.push({ speaker: speaker, text: text, at: Date.now() });
+    }
+
+    function sendTranscript() {
+      // Once per conversation, only when something was actually said,
+      // and only when the token service address is known. Fire-and-forget:
+      // any failure is swallowed — the visitor never sees it.
+      if (transcriptSent || !conversationId || !transcriptLines.length) return;
+      if (!config || !config.mintBaseUrl) return;
+      transcriptSent = true;
+      var url =
+        config.mintBaseUrl.replace(/\/+$/, "") +
+        (config.transcriptPath || "/transcripts");
+      var payload = JSON.stringify({
+        id: conversationId,
+        sector: sector,
+        page: window.location.pathname,
+        startedAt: conversationStartedAt,
+        endedAt: Date.now(),
+        lines: transcriptLines,
+      });
+      try {
+        // sendBeacon with a plain string body (text/plain) needs no CORS
+        // preflight, so it still gets away during pagehide; the Worker
+        // parses the body as JSON whatever the content type says.
+        if (
+          typeof navigator !== "undefined" &&
+          typeof navigator.sendBeacon === "function" &&
+          navigator.sendBeacon(url, payload)
+        ) {
+          return;
+        }
+      } catch (e) {}
+      try {
+        fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        }).catch(function () {});
+      } catch (e) {}
+    }
+
+    // A closed tab must not lose the record: flush whatever is unsent.
+    window.addEventListener("pagehide", function () {
+      try {
+        sendTranscript();
+      } catch (e) {}
+    });
 
     function setStatus(text) {
       status.textContent = text || "";
@@ -223,6 +302,7 @@
     function onEnded() {
       if (state !== "live" && state !== "connecting") return;
       state = "ended";
+      sendTranscript();
       endBtn.hidden = true;
       startBtn.hidden = false;
       startBtn.disabled = false;
@@ -234,6 +314,10 @@
     function start() {
       if (state === "connecting" || state === "live") return;
       startAttempted = true;
+      transcriptLines = [];
+      conversationId = newConversationId();
+      conversationStartedAt = Date.now();
+      transcriptSent = false;
       state = "connecting";
       busy.hidden = true;
       startBtn.hidden = true;
@@ -261,7 +345,12 @@
             onCaption: function (text) {
               if (caption) caption.textContent = text;
             },
-            onUserLine: function () {},
+            onUserLine: function (text) {
+              collectLine("visitor", text);
+            },
+            onAgentLine: function (text) {
+              collectLine("mira", text);
+            },
             onPresented: function () {
               if (stageNote) stageNote.hidden = true;
             },
