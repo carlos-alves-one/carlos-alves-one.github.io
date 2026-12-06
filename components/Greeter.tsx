@@ -71,7 +71,7 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
   }, [])
 
   return (
-    <section className="gr-section" data-greeter data-sector={sector} aria-labelledby="greeter-h">
+    <section id="greeter" className="gr-section" data-greeter data-sector={sector} aria-labelledby="greeter-h">
       <div className="gr-wrap">
         <p className="gr-kicker">New · A second way in</p>
         <h2 id="greeter-h">Prefer to talk? Ask Mira, our greeter</h2>
