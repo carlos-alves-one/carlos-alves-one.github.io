@@ -120,7 +120,17 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
             </p>
             <p className="gr-note">
               Each conversation is capped at 15 minutes; a typical visit takes under
-              two. Nothing is recorded by this page.
+              two. Mira is powered by Nuance Labs, which records and processes
+              conversations, including your voice, under its{' '}
+              <a
+                href="https://app.nuancelabs.ai/privacy"
+                target="_blank"
+                rel="noopener"
+                style={{ color: '#f0b269', fontWeight: 700 }}
+              >
+                Privacy Policy
+              </a>
+              . By tapping Start conversation, you agree to that recording.
             </p>
           </div>
 
