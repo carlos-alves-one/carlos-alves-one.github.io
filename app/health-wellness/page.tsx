@@ -58,6 +58,7 @@ export default function HealthWellnessPage() {
       <SiteHeader />
       <MovedTop />
       <HealthHero />
+      <Greeter sector="health" />
       <HealthServices />
       <MovedHow sector="health" />
       <HealthWalkthrough />
@@ -68,7 +69,6 @@ export default function HealthWellnessPage() {
       <HealthFAQ />
       <HealthAbout />
       <MovedSocial />
-      <Greeter sector="health" />
       <HealthContact />
       <HealthFooter />
       <BackToTop />

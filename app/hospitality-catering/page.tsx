@@ -58,6 +58,7 @@ export default function HospitalityCateringPage() {
       <SiteHeader />
       <MovedTop />
       <Hero />
+      <Greeter sector="hospitality" />
       <Services />
       <MovedHow sector="hosp" />
       <Process />
@@ -68,7 +69,6 @@ export default function HospitalityCateringPage() {
       <FAQ />
       <About />
       <MovedSocial />
-      <Greeter sector="hospitality" />
       <Contact />
       <Footer />
       <BackToTop />
