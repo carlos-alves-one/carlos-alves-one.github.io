@@ -1,6 +1,12 @@
 /* Website greeter (Mira) — self-contained styles.
    Deep green with white / gold text only: never dark text on dark green.
    Loaded only on pages that carry the greeter; every class is prefixed gr-. */
+/* Anchor landing: at 1280px and wider the sector-page header wraps to two
+   rows (~165px), taller than the sector pages' 136px [id] offset, so the
+   greeter takes the 176px wide-screen offset the site already uses on the
+   homepage and in .home-moved. Below 1280px each page's own [id] rule
+   (176px homepage, 136px sector, 300px on phones) already clears it. */
+@media (min-width:1280px){#greeter{scroll-margin-top:176px}}
 .gr-section{background:#0a2a27;color:#f2f7f2;padding:44px 0}
 .gr-section [hidden]{display:none !important}
 .gr-wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}
