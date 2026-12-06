@@ -38,9 +38,11 @@
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   /* Desktop header is 169px tall (two rows: logo+links, then the button),
-     so anchors need 176px to land just below it. Mobile stays 300px. */
-  [id]{scroll-margin-top:176px}
-  @media (max-width:767px){ [id]{scroll-margin-top:300px} }
+     so anchors need 176px to land just below it. Mobile stays 300px.
+     While the greeter choice bar is shown it adds var(--grbar) (49px, set
+     in /greeter/greeter.css) on top; dismissed or off, it adds 0. */
+  [id]{scroll-margin-top:calc(176px + var(--grbar,0px))}
+  @media (max-width:767px){ [id]{scroll-margin-top:calc(300px + var(--grbar,0px))} }
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;line-height:1.55;font-size:16px}
   h1,h2,h3{font-family:ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;line-height:1.12;margin:0;font-weight:600;letter-spacing:-0.01em}
   p{margin:0}
@@ -245,6 +247,17 @@
 </head>
 <body>
 <header>
+  <!-- Greeter choice bar: revealed by /greeter/greeter.js only when the
+       greeter config says enabled (the kill switch hides it too). -->
+  <div class="gr-bar" data-gr-bar hidden>
+    <div class="gr-bar-in">
+      <div class="gr-bar-btns">
+        <button type="button" class="gr-bar-browse" data-gr-bar-browse>Look around the site</button>
+        <button type="button" class="gr-bar-talk" data-gr-bar-talk>Talk to Mira</button>
+      </div>
+      <button type="button" class="gr-bar-x" data-gr-bar-dismiss aria-label="Dismiss the talk-or-browse bar">&times;</button>
+    </div>
+  </div>
   <div class="wrap nav">
     <a class="brand" href="/" aria-label="Carlos Alves Consulting — home"><span class="brand-logo"><img src="/assets/logo-carlos-alves.jpg" alt="Carlos Alves Consulting — carlosalves.uk"></span></a>
     <nav class="navlinks" aria-label="Main">
