@@ -1,0 +1,17 @@
+# Cloudflare Worker: carlosalves-greeter-token
+# Token service for the Mira website greeter on carlosalves.uk.
+# Live at https://carlosalves-greeter-token.carlos-alves-one.workers.dev
+#
+# The NUANCE_API_KEY secret is NOT in this file and must never be
+# committed anywhere. It is set in the Cloudflare dashboard:
+# Workers & Pages -> carlosalves-greeter-token -> Settings ->
+# Variables and Secrets. See README.md in this folder.
+name = "carlosalves-greeter-token"
+main = "worker.js"
+compatibility_date = "2025-11-01"
+
+# Per-IP rate limit for the token-minting endpoint (binding RATE_LIMITER).
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

@@ -1,0 +1,39 @@
+/* Website greeter (Mira) — self-contained styles.
+   Deep green with white / gold text only: never dark text on dark green.
+   Loaded only on pages that carry the greeter; every class is prefixed gr-. */
+.gr-section{background:#0a2a27;color:#f2f7f2;padding:44px 0}
+.gr-section [hidden]{display:none !important}
+.gr-wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}
+@media (max-width:560px){.gr-wrap{padding-left:max(26px,env(safe-area-inset-left));padding-right:max(26px,env(safe-area-inset-right))}}
+.gr-kicker{font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f0b269;margin-bottom:10px}
+.gr-section h2{font-family:ui-serif,Georgia,Cambria,"Times New Roman",Times,serif;font-size:clamp(26px,3.4vw,36px);line-height:1.12;margin:0 0 10px;font-weight:600;color:#f2f7f2}
+.gr-lede{color:#bdd2c6;font-size:16.5px;max-width:44em;margin:0}
+.gr-sector-line{color:#bdd2c6;font-size:15.5px;max-width:44em;margin:10px 0 0}
+.gr-grid{display:grid;grid-template-columns:minmax(300px,430px) 1fr;gap:26px;margin-top:26px;align-items:start}
+@media (max-width:900px){.gr-grid{grid-template-columns:1fr}}
+.gr-panel{background:#15413c;border:1px solid #2e6258;border-radius:14px;padding:20px}
+.gr-stage{position:relative;width:100%;aspect-ratio:3/4;max-height:560px;background:#071e1b;border:1px solid #2e6258;border-radius:12px;overflow:hidden}
+@media (min-width:900px){.gr-stage{aspect-ratio:4/5}}
+.gr-stage video{width:100%;height:100%;object-fit:cover;display:block}
+.gr-stage-note{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:8px}
+.gr-stage-note .gr-stage-title{font-family:ui-serif,Georgia,Cambria,"Times New Roman",Times,serif;font-size:24px;color:#f2f7f2}
+.gr-stage-note p{color:#bdd2c6;font-size:14px;max-width:30em;margin:0}
+.gr-badge{position:absolute;top:12px;left:12px;font-size:11.5px;font-weight:700;letter-spacing:.05em;color:#f2f7f2;background:rgba(7,30,27,.85);border:1px solid #2e6258;border-radius:999px;padding:4px 10px}
+.gr-caption{margin:14px 0 0;min-height:3.2em;font-size:15.5px;line-height:1.5;color:#f2f7f2;text-align:center}
+.gr-caption .gr-you{display:block;font-size:13.5px;font-style:italic;color:#bdd2c6;margin-bottom:4px}
+.gr-status{margin:8px 0 0;font-size:14px;color:#bdd2c6;text-align:center;min-height:1.4em}
+.gr-actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.gr-btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:15.5px;padding:12px 26px;border-radius:999px;min-height:46px;border:1px solid transparent;cursor:pointer;background:#e8a44c;color:#241503}
+.gr-btn[disabled]{opacity:.55;cursor:wait}
+.gr-btn-ghost{background:transparent;border-color:#e8a44c;color:#f0b269}
+.gr-busy{margin:14px 0 0;background:#1d4f47;border:1px solid #2e6258;border-radius:10px;padding:14px 16px;font-size:15px;line-height:1.55;color:#f2f7f2}
+.gr-busy a{color:#f0b269;font-weight:700}
+.gr-note{margin:12px 0 0;font-size:12.5px;color:#bdd2c6;text-align:center}
+.gr-written h3{font-family:ui-serif,Georgia,Cambria,"Times New Roman",Times,serif;font-size:21px;margin:0 0 10px;font-weight:600;color:#f2f7f2}
+.gr-written blockquote{margin:0 0 16px;border-left:3px solid #e8a44c;padding-left:14px;font-style:italic;font-size:16px;line-height:1.6;color:#f2f7f2}
+.gr-written p{color:#bdd2c6;font-size:15.5px;line-height:1.6;margin:0 0 12px}
+.gr-written .gr-ctas{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
+.gr-written .gr-qa{margin-top:20px;display:grid;gap:14px}
+.gr-written .gr-qa dt{font-family:ui-serif,Georgia,Cambria,"Times New Roman",Times,serif;font-size:16.5px;color:#f2f7f2;margin-bottom:3px}
+.gr-written .gr-qa dd{margin:0;color:#bdd2c6;font-size:15px;line-height:1.55}
+.gr-written .gr-small{font-size:13.5px}

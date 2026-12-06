@@ -241,6 +241,7 @@
   .form-grid textarea{grid-column:1 / -1;min-height:110px;resize:vertical}
   @media (max-width:900px){ .form-grid{grid-template-columns:1fr} }
 </style>
+<link rel="stylesheet" href="/greeter/greeter.css">
 </head>
 <body>
 <header>
@@ -391,6 +392,55 @@
           <a class="more" href="/health-wellness/">Step into the health &amp; wellness page →</a>
           <p style="margin-top:12px;font-size:13.5px;color:var(--muted)">Note on scope: for health &amp; wellness clients the work is about how numbers are gathered and shown — not clinical advice, treatment decisions or regulatory certification.</p>
         </article>
+      </div>
+    </div>
+  </section>
+  <section class="gr-section" data-greeter data-sector="home" aria-labelledby="greeter-h">
+    <div class="gr-wrap">
+      <p class="gr-kicker">New · A second way in</p>
+      <h2 id="greeter-h">Prefer to talk? Ask Mira, our greeter</h2>
+      <p class="gr-lede">Mira is an automated greeter — not a person, and not Carlos. She answers quick questions about the work in a short face-to-face conversation, and points you to the free 30-minute walkthrough. Your camera stays off; the conversation uses your microphone only.</p>
+      <div class="gr-grid">
+        <div class="gr-panel" data-gr-live>
+          <div class="gr-stage">
+            <video data-gr-video playsinline autoplay aria-label="Mira, the website greeter"></video>
+            <audio data-gr-audio autoplay></audio>
+            <div class="gr-stage-note" data-gr-stage-note>
+              <p class="gr-stage-title">Mira will appear here</p>
+              <p>An automated greeter for Carlos Alves Consulting — not a person, and not Carlos.</p>
+            </div>
+            <span class="gr-badge">Beta — video carries a small watermark</span>
+          </div>
+          <p class="gr-caption" data-gr-caption aria-live="polite">Captions appear here as Mira speaks, so the key points carry with the sound off.</p>
+          <p class="gr-status" data-gr-status>Checking whether Mira is free…</p>
+          <div class="gr-actions">
+            <button type="button" class="gr-btn" data-gr-start hidden>Start conversation</button>
+            <button type="button" class="gr-btn gr-btn-ghost" data-gr-end hidden>End conversation</button>
+          </div>
+          <p class="gr-busy" data-gr-busy hidden>Mira is with another visitor just now, or has reached today’s limit. You can read the answers below, <a href="https://carlosalves.uk/book/">book the free 30-minute walkthrough</a>, or <a href="#contact">write via the contact form</a> — Carlos replies by email.</p>
+          <p class="gr-note">Each conversation is capped at 15 minutes; a typical visit takes under two. Nothing is recorded by this page.</p>
+        </div>
+        <div class="gr-written">
+          <h3>If you’d rather read than talk</h3>
+          <blockquote>“Hello, and welcome to Carlos Alves Consulting. I’m an automated greeter — not a person, and not Carlos — here to answer quick questions about the work and how to book a free walkthrough.”</blockquote>
+          <p>Carlos helps UK hospitality and health &amp; wellness businesses stop retyping the same numbers every week. The work covers reporting automation, KPI dashboards, invoice reconciliation and forecasting — built around the systems you already use.</p>
+          <p>It starts with a free 30-minute walkthrough. Carlos looks at how your reporting works now and shows you, on your own numbers, where the time is going. There is no obligation to go further.</p>
+          <p>If you do go further, the next step is a Reporting Review — a fixed fee, quoted after the walkthrough discussion, once the scope is clear. Any build after that is a fixed price agreed before the work starts. Prices are never quoted by the greeter: they depend on the work, and Carlos quotes them himself.</p>
+          <div class="gr-ctas">
+            <a class="gr-btn" href="https://carlosalves.uk/book/">Book the free walkthrough</a>
+            <a class="gr-btn gr-btn-ghost" href="#contact">Use the contact form instead</a>
+          </div>
+          <p class="gr-small">Contact is by email — there is no published phone number.</p>
+          <dl class="gr-qa">
+            <div><dt>What happens in the walkthrough?</dt><dd>Thirty minutes, free. Carlos reviews how your reporting works now and shows where the weekly time goes. No obligation to go further.</dd></div>
+            <div><dt>What is the Reporting Review?</dt><dd>The paid step after the walkthrough: a fixed fee, quoted after discussion, once the scope is clear. Any build after it is a fixed price agreed before the work starts.</dd></div>
+            <div><dt>How much does it cost?</dt><dd>The greeter never quotes prices. Reviews are a fixed fee quoted after discussion; builds are a fixed price before starting — and Carlos quotes personally.</dd></div>
+            <div><dt>Who is Carlos?</dt><dd>An independent Data &amp; AI consultant for UK hospitality and health &amp; wellness businesses. His background includes five years buying at Aqua Restaurant Group and an MSc in Data Science &amp; AI with Distinction from Goldsmiths.</dd></div>
+            <div><dt>Do you work outside hospitality and wellness?</dt><dd>Those are the two sectors the practice is built for. Anything else is a question for Carlos himself, via the contact form.</dd></div>
+            <div><dt>Are the case studies real clients?</dt><dd>No — the site’s case studies use sample data, and Mira describes them that way if asked. She never invents clients, results or testimonials.</dd></div>
+            <div><dt>Is she a real person?</dt><dd>No. She says so at the start of every conversation: an automated greeter, not a person and not Carlos.</dd></div>
+          </dl>
+        </div>
       </div>
     </div>
   </section>
@@ -715,5 +765,6 @@
   }
 })();
 </script>
+<script src="/greeter/greeter.js" defer></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ import Guides from '@/components/Guides'
 import HealthAbout from '@/components/health/HealthAbout'
 import HealthFAQ from '@/components/health/HealthFAQ'
 import HealthContact from '@/components/health/HealthContact'
+import Greeter from '@/components/Greeter'
 import HealthFooter from '@/components/health/HealthFooter'
 import BackToTop from '@/components/BackToTop'
 import {
@@ -67,6 +68,7 @@ export default function HealthWellnessPage() {
       <HealthFAQ />
       <HealthAbout />
       <MovedSocial />
+      <Greeter sector="health" />
       <HealthContact />
       <HealthFooter />
       <BackToTop />
