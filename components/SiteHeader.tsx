@@ -112,6 +112,32 @@ export default function SiteHeader({
             : 'bg-[#0e3733]/85 backdrop-blur-sm'
         }`}
       >
+        {/* Greeter choice bar: hidden by default and revealed only by
+            /greeter/greeter.js, which loads solely on pages carrying the
+            greeter and only after its config check says the greeter is
+            enabled — so the kill switch removes the bar too, and on pages
+            without the greeter (e.g. /book/) it never appears. Styles live
+            in /greeter/greeter.css (.gr-bar*). */}
+        <div className="gr-bar" data-gr-bar hidden>
+          <div className="gr-bar-in">
+            <div className="gr-bar-btns">
+              <button type="button" className="gr-bar-browse" data-gr-bar-browse>
+                Look around the site
+              </button>
+              <button type="button" className="gr-bar-talk" data-gr-bar-talk>
+                Talk to Mira
+              </button>
+            </div>
+            <button
+              type="button"
+              className="gr-bar-x"
+              data-gr-bar-dismiss
+              aria-label="Dismiss the talk-or-browse bar"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
         <div className="max-w-7xl mx-auto px-7 sm:px-8 lg:px-10">
           <div className="flex flex-wrap justify-between items-center py-3 gap-3">
             <a

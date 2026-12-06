@@ -14,6 +14,15 @@
  *   (/greeter/greeter-live.js) is loaded only after a visitor clicks Start.
  * - Kill switch: /greeter-config.json "enabled": false hides the live
  *   panel on every page; the written greeter stays.
+ * - Choice bar: a slim bar inside the site header (markup in the header,
+ *   styles in greeter.css) offering "Look around the site" or "Talk to
+ *   Mira". It is revealed only after the same config check below confirms
+ *   the greeter is enabled, so the kill switch removes the bar too and a
+ *   visitor never meets a dead "Talk" route. While shown, <html> carries
+ *   .gr-bar-on, which adds the bar's height to the site's anchor offsets
+ *   (see --grbar in greeter.css); dismissing the bar (either button choice
+ *   "Look around the site" or the ✕) hides it for the rest of the visit
+ *   (sessionStorage) and the offsets fall back to normal.
  */
 (function () {
   "use strict";
@@ -89,9 +98,17 @@
     var busy = $(root, "[data-gr-busy]");
     if (!livePanel || !startBtn || !endBtn || !busy || !status) return;
 
+    // The choice bar lives in the page header, outside this section; there
+    // is exactly one per page. It stays hidden until showBar() runs.
+    var bar = document.querySelector("[data-gr-bar]");
+    var barTalkBtn = bar ? bar.querySelector("[data-gr-bar-talk]") : null;
+    var barBrowseBtn = bar ? bar.querySelector("[data-gr-bar-browse]") : null;
+    var barDismissBtn = bar ? bar.querySelector("[data-gr-bar-dismiss]") : null;
+
     var config = null;
     var state = "checking";
     var startAttempted = false;
+    var barStartWanted = false;
 
     function setStatus(text) {
       status.textContent = text || "";
@@ -117,6 +134,62 @@
           ? "Ready when you are."
           : "Ready when you are. Mira speaks first, then it's over to you."
       );
+      if (barStartWanted) {
+        // The visitor tapped "Talk to Mira" while the pre-check was still
+        // running; now that a start can work, honour the tap.
+        barStartWanted = false;
+        setTimeout(function () {
+          if (state === "ready") start();
+        }, 600);
+      }
+    }
+
+    function barDismissed() {
+      try {
+        return sessionStorage.getItem("gr-bar-dismissed") === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function dismissBar() {
+      if (bar) bar.hidden = true;
+      document.documentElement.classList.remove("gr-bar-on");
+      try {
+        sessionStorage.setItem("gr-bar-dismissed", "1");
+      } catch (e) {}
+    }
+
+    function showBar() {
+      if (!bar || barDismissed()) return;
+      bar.hidden = false;
+      document.documentElement.classList.add("gr-bar-on");
+    }
+
+    function talkFromBar() {
+      // Bring the panel into view first (its scroll-margin keeps the
+      // heading clear of header+bar), then start the same flow the
+      // panel's own Start button runs. If a conversation is already live
+      // or connecting, just scroll — never restart it.
+      try {
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (e) {
+        root.scrollIntoView();
+      }
+      if (state === "live" || state === "connecting") return;
+      if (state === "checking") {
+        barStartWanted = true;
+        return;
+      }
+      if (state === "ready" || state === "failed" || state === "ended") {
+        setTimeout(function () {
+          if (state === "ready" || state === "failed" || state === "ended") {
+            startBtn.click();
+          }
+        }, 700);
+      }
+      // busy: the panel already shows the busy message and the written
+      // answers, so landing the visitor there is the whole job.
     }
 
     function showFailed(message) {
@@ -231,6 +304,9 @@
 
     startBtn.addEventListener("click", start);
     endBtn.addEventListener("click", end);
+    if (barTalkBtn) barTalkBtn.addEventListener("click", talkFromBar);
+    if (barBrowseBtn) barBrowseBtn.addEventListener("click", dismissBar);
+    if (barDismissBtn) barDismissBtn.addEventListener("click", dismissBar);
 
     // 1) Read the site config (kill switch + token service address).
     fetchWithTimeout(
@@ -245,11 +321,14 @@
       .then(function (cfg) {
         config = cfg || {};
         if (config.enabled === false) {
-          // Kill switch: live panel off, written greeter stays.
+          // Kill switch: live panel off, written greeter stays. The
+          // choice bar is never revealed, so no dead "Talk" route.
           livePanel.hidden = true;
           state = "disabled";
           return;
         }
+        // Greeter is on: offer the choice bar at the top of the page.
+        showBar();
         if (!config.mintBaseUrl) {
           // No token service wired yet: never offer a Start that cannot work.
           showBusy();

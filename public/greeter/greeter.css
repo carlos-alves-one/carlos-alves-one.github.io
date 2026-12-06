@@ -1,12 +1,35 @@
 /* Website greeter (Mira) — self-contained styles.
    Deep green with white / gold text only: never dark text on dark green.
    Loaded only on pages that carry the greeter; every class is prefixed gr-. */
+/* Choice bar: a slim bar that sits as the top row of the site's existing
+   sticky (homepage) / fixed (sector pages) header — the markup lives inside
+   the header element, and greeter.js reveals it only after the greeter
+   config check says the greeter is enabled, so the kill switch removes the
+   bar too and there is never a dead "Talk" route. While the bar is shown,
+   greeter.js adds .gr-bar-on to <html>, setting --grbar to the bar's full
+   height (49px: the 48px row plus its 1px bottom border); every
+   scroll-margin and top-spacer rule on the site adds var(--grbar) to its
+   usual value, so anchored headings still land clear of header+bar.
+   Dismiss the bar and --grbar falls back to 0px: every offset returns to
+   exactly what it was before the bar existed. Keep the 48px row height in
+   .gr-bar-in and the 49px in --grbar in step. */
+:root{--grbar:0px}
+html.gr-bar-on{--grbar:49px}
+.gr-bar{background:#0a2a27;color:#f2f7f2;border-bottom:1px solid #2e6258}
+.gr-bar[hidden]{display:none!important}
+.gr-bar-in{max-width:1280px;margin:0 auto;height:48px;display:flex;align-items:center;gap:8px;padding:0 10px}
+.gr-bar-btns{display:flex;align-items:center;gap:8px;margin:0 auto}
+.gr-bar-browse,.gr-bar-talk{font:inherit;font-size:14px;line-height:1;white-space:nowrap;border-radius:999px;cursor:pointer;padding:9px 14px}
+.gr-bar-browse{background:transparent;border:1px solid rgba(242,247,242,.45);color:#f2f7f2;font-weight:600}
+.gr-bar-talk{background:#e8a44c;border:1px solid transparent;color:#241503;font-weight:700;padding:9px 16px}
+.gr-bar-x{background:transparent;border:0;color:#f2f7f2;font-size:22px;line-height:1;width:36px;height:36px;flex:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:999px;padding:0}
+@media (max-width:400px){.gr-bar-browse{font-size:13px;padding:8px 11px}.gr-bar-talk{font-size:13px;padding:8px 13px}}
 /* Anchor landing: at 1280px and wider the sector-page header wraps to two
    rows (~165px), taller than the sector pages' 136px [id] offset, so the
    greeter takes the 176px wide-screen offset the site already uses on the
    homepage and in .home-moved. Below 1280px each page's own [id] rule
    (176px homepage, 136px sector, 300px on phones) already clears it. */
-@media (min-width:1280px){#greeter{scroll-margin-top:176px}}
+@media (min-width:1280px){#greeter{scroll-margin-top:calc(176px + var(--grbar,0px))}}
 .gr-section{background:#0a2a27;color:#f2f7f2;padding:44px 0}
 .gr-section [hidden]{display:none !important}
 .gr-wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}

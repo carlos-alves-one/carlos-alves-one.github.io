@@ -25,13 +25,13 @@ const style = `
 .home-moved p{margin:0 0 .6rem}
 .home-moved a{color:var(--accent)}
 .home-moved .wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}
-.home-moved .moved-top{padding-top:128px}
-@media (min-width:1280px){.home-moved .moved-top{padding-top:184px}}
+.home-moved .moved-top{padding-top:calc(128px + var(--grbar,0px))}
+@media (min-width:1280px){.home-moved .moved-top{padding-top:calc(184px + var(--grbar,0px))}}
 @media (max-width:560px){.home-moved .wrap{padding-left:max(26px, env(safe-area-inset-left));padding-right:max(26px, env(safe-area-inset-right))}}
 .home-moved section{padding:28px 0}
-.home-moved [id]{scroll-margin-top:136px}
-@media (min-width:1280px){.home-moved [id]{scroll-margin-top:176px}}
-@media (max-width:767px){.home-moved [id]{scroll-margin-top:300px}}
+.home-moved [id]{scroll-margin-top:calc(136px + var(--grbar,0px))}
+@media (min-width:1280px){.home-moved [id]{scroll-margin-top:calc(176px + var(--grbar,0px))}}
+@media (max-width:767px){.home-moved [id]{scroll-margin-top:calc(300px + var(--grbar,0px))}}
 .home-moved .panel,.home-moved .card,.home-moved .qa{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px;margin:12px 0}
 .home-moved .card{padding:24px}
 .home-moved .two,.home-moved .compare,.home-moved .case-grid{display:grid;gap:14px}
