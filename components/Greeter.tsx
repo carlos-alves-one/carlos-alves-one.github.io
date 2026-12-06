@@ -57,13 +57,13 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
     if (!document.querySelector('link[data-greeter-css]')) {
       const link = document.createElement('link')
       link.rel = 'stylesheet'
-      link.href = '/greeter/greeter.css?v=20261206-bar1'
+      link.href = '/greeter/greeter.css?v=20261206-tr1'
       link.setAttribute('data-greeter-css', '')
       document.head.appendChild(link)
     }
     if (!document.querySelector('script[data-greeter-js]')) {
       const script = document.createElement('script')
-      script.src = '/greeter/greeter.js?v=20261206-bar1'
+      script.src = '/greeter/greeter.js?v=20261206-tr1'
       script.async = true
       script.setAttribute('data-greeter-js', '')
       document.body.appendChild(script)
@@ -130,7 +130,9 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
               >
                 Privacy Policy
               </a>
-              . By tapping Start conversation, you agree to that recording.
+              . A transcript of the conversation is also sent to Carlos Alves
+              Consulting, so Carlos can review what visitors ask. By tapping
+              Start conversation, you agree to that recording and transcript.
             </p>
           </div>
 
