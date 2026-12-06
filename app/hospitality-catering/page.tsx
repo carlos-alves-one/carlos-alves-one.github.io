@@ -9,6 +9,7 @@ import Guides from '@/components/Guides'
 import About from '@/components/About'
 import FAQ from '@/components/FAQ'
 import Contact from '@/components/Contact'
+import Greeter from '@/components/Greeter'
 import Footer from '@/components/Footer'
 import BackToTop from '@/components/BackToTop'
 import {
@@ -67,6 +68,7 @@ export default function HospitalityCateringPage() {
       <FAQ />
       <About />
       <MovedSocial />
+      <Greeter sector="hospitality" />
       <Contact />
       <Footer />
       <BackToTop />
