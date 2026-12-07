@@ -34,7 +34,7 @@
   "use strict";
 
   var CONFIG_URL = "/greeter-config.json";
-  var LIVE_BUNDLE_URL = "/greeter/greeter-live.js?v=20261206-tr1";
+  var LIVE_BUNDLE_URL = "/greeter/greeter-live.js?v=20261207-ag1";
   var PRE_CHECK_TIMEOUT_MS = 6000;
   var START_TIMEOUT_MS = 45000;
 
