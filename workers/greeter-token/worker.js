@@ -27,8 +27,24 @@
 // RATE_LIMITER binding, and a token is only minted while the account
 // still has credits and a free conversation slot. The beta allowance is
 // 10 credits a day and 1 conversation at a time.
+//
+// Human check: POST /session-tokens also requires a Cloudflare Turnstile
+// token from the panel's widget, verified server-side against the
+// TURNSTILE_SECRET secret binding before anything is minted. A missing
+// or failed check is a plain refusal (403 verification_failed) that the
+// page presents as its usual busy message — the day's small beta
+// allowance is not spent on bots. The mint request may also carry the
+// visitor's first name (sanitised here, injected into that session's
+// prompt only — the stored approved script below never changes) and an
+// optional email (validated, never put in the prompt; it is stored on
+// the transcript record so Carlos can follow up).
 
 const NUANCE_API_BASE = "https://api.nuancelabs.ai";
+const TURNSTILE_VERIFY_URL =
+  "https://challenges.cloudflare.com/turnstile/v0/siteverify";
+const TURNSTILE_TIMEOUT_MS = 8 * 1000;
+const VISITOR_NAME_MAX_CHARS = 40;
+const VISITOR_EMAIL_MAX_CHARS = 254;
 const ALLOWED_ORIGINS = new Set([
   "https://carlosalves.uk",
   "https://www.carlosalves.uk",
@@ -122,10 +138,88 @@ async function handleAvailability(origin, env) {
   }
 }
 
+// The visitor's first name, cleaned for safe use in a prompt line and
+// on the transcript record: plain name-like text only (letters, marks,
+// spaces, hyphens, apostrophes), collapsed, capped. Anything else is
+// stripped, so a name can never smuggle markup or instructions.
+function sanitizeVisitorName(value) {
+  if (typeof value !== "string") return "";
+  const cleaned = value
+    .replace(/[^\p{L}\p{M}'’\- ]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned.slice(0, VISITOR_NAME_MAX_CHARS).trim();
+}
+
+// The optional follow-up email: trimmed, single-line, capped, and only
+// kept when it is shaped like an email address. Returns "" for absent
+// or empty input; the mint handler distinguishes "given but malformed"
+// (raw non-empty, sanitised empty) so it can refuse politely.
+function sanitizeVisitorEmail(value) {
+  if (typeof value !== "string") return "";
+  const cleaned = value.replace(/[\s\x00-\x1F\x7F]+/g, "").slice(0, VISITOR_EMAIL_MAX_CHARS);
+  if (!cleaned) return "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleaned)) return "";
+  return cleaned;
+}
+
+// Server-side Turnstile check. Fails closed: no secret binding, no
+// token, a network fault or a "success": false all mean no mint.
+async function verifyTurnstile(env, token, ip) {
+  if (!env.TURNSTILE_SECRET) return false;
+  if (typeof token !== "string" || !token || token.length > 2048) {
+    return false;
+  }
+  try {
+    const form = new URLSearchParams();
+    form.set("secret", env.TURNSTILE_SECRET);
+    form.set("response", token);
+    if (ip) form.set("remoteip", ip);
+    const res = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+      signal: AbortSignal.timeout(TURNSTILE_TIMEOUT_MS),
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    return !!data && data.success === true;
+  } catch (err) {
+    return false;
+  }
+}
+
 async function handleSessionToken(request, origin, env) {
   if (!env.NUANCE_API_KEY) {
     return jsonResponse(origin, 503, { error: "greeter_not_configured" });
   }
+
+  // The mint request body carries the Turnstile token and, from the
+  // panel's pre-start fields, the visitor's first name and optional
+  // email. A body that will not parse is treated as an empty one, which
+  // then fails the human check below like any other missing token.
+  let mintBody = {};
+  try {
+    const parsed = await request.json();
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      mintBody = parsed;
+    }
+  } catch (err) {
+    mintBody = {};
+  }
+  const visitorIp = request.headers.get("CF-Connecting-IP") || "";
+
+  // Optional email, checked BEFORE the Turnstile verification so a
+  // malformed address does not spend the visitor's one-use check
+  // token: they can correct or clear it and start again with the
+  // same passed check.
+  const rawEmail =
+    typeof mintBody.visitorEmail === "string" ? mintBody.visitorEmail : "";
+  const visitorEmail = sanitizeVisitorEmail(rawEmail);
+  if (rawEmail.trim() && !visitorEmail) {
+    return jsonResponse(origin, 400, { error: "invalid_email" });
+  }
+  const visitorName = sanitizeVisitorName(mintBody.visitorName);
 
   // Per-IP rate limit on minting (binding: RATE_LIMITER). A limiter
   // fault must not take the greeter down, so errors fail open; the
@@ -140,6 +234,13 @@ async function handleSessionToken(request, origin, env) {
     } catch (err) {
       // fail open
     }
+  }
+
+  // Human check: a passed Turnstile token must accompany every mint.
+  // The page maps this refusal to its plain busy wording.
+  const human = await verifyTurnstile(env, mintBody.turnstileToken, visitorIp);
+  if (!human) {
+    return jsonResponse(origin, 403, { error: "verification_failed" });
   }
 
   // Allowance gate: never mint into an empty day or a busy slot.
@@ -158,7 +259,17 @@ async function handleSessionToken(request, origin, env) {
   }
 
   // Mint, with the approved script applied here — exactly the request
-  // shape the working prototype uses.
+  // shape the working prototype uses. When the visitor gave a first
+  // name, one line is appended for this session only; the stored
+  // approved script above is never altered. The email is NOT part of
+  // the prompt — Mira never needs to say it; it travels with the
+  // transcript instead (see /transcripts).
+  const systemPrompt = visitorName
+    ? GREETER_SYSTEM_PROMPT +
+      "\n\nThe visitor's name is " +
+      visitorName +
+      ". Use it naturally now and then, as a good assistant would — not in every sentence."
+    : GREETER_SYSTEM_PROMPT;
   let res;
   try {
     res = await fetch(NUANCE_API_BASE + "/session-tokens", {
@@ -170,7 +281,7 @@ async function handleSessionToken(request, origin, env) {
       body: JSON.stringify({
         personality: {
           persona_id: "mira",
-          system_prompt: GREETER_SYSTEM_PROMPT,
+          system_prompt: systemPrompt,
         },
         end_user_id: "carlosalves-uk-greeter-prototype",
       }),
@@ -270,6 +381,11 @@ function validateTranscript(data) {
     typeof data.endedAt === "number" && isFinite(data.endedAt)
       ? data.endedAt
       : Date.now();
+  // Who the conversation was with, as given in the panel before the
+  // start and carried here by the page: sanitised with the same rules
+  // as at mint time, stored on the record, never required.
+  const visitorName = sanitizeVisitorName(data.visitorName);
+  const visitorEmail = sanitizeVisitorEmail(data.visitorEmail);
   if (!Array.isArray(data.lines)) return null;
   if (data.lines.length < 1 || data.lines.length > TRANSCRIPT_MAX_LINES) {
     return null;
@@ -290,7 +406,10 @@ function validateTranscript(data) {
         typeof raw.at === "number" && isFinite(raw.at) ? raw.at : endedAt,
     });
   }
-  return { id, sector, page, startedAt, endedAt, lines };
+  const record = { id, sector, page, startedAt, endedAt, lines };
+  if (visitorName) record.visitorName = visitorName;
+  if (visitorEmail) record.visitorEmail = visitorEmail;
+  return record;
 }
 
 function formatOffset(ms) {
@@ -311,6 +430,8 @@ function formatTranscriptEmail(t) {
   out.push("");
   out.push("Page: " + label + " (" + t.page + ")");
   out.push("Sector: " + t.sector);
+  if (t.visitorName) out.push("Visitor name: " + t.visitorName);
+  if (t.visitorEmail) out.push("Visitor email: " + t.visitorEmail);
   if (t.startedAt !== null) out.push("Started: " + londonDateTime(t.startedAt));
   out.push("Ended: " + when);
   out.push("Lines: " + t.lines.length);

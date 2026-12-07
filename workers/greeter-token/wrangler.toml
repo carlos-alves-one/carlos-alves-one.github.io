@@ -2,10 +2,13 @@
 # Token service for the Mira website greeter on carlosalves.uk.
 # Live at https://carlosalves-greeter-token.carlos-alves-one.workers.dev
 #
-# The NUANCE_API_KEY secret is NOT in this file and must never be
-# committed anywhere. It is set in the Cloudflare dashboard:
-# Workers & Pages -> carlosalves-greeter-token -> Settings ->
-# Variables and Secrets. See README.md in this folder.
+# The NUANCE_API_KEY and TURNSTILE_SECRET secrets are NOT in this file
+# and must never be committed anywhere. They are set in the Cloudflare
+# dashboard: Workers & Pages -> carlosalves-greeter-token -> Settings ->
+# Variables and Secrets. TURNSTILE_SECRET is the secret key of the
+# "Mira greeter - carlosalves.uk" Turnstile widget; its public sitekey
+# lives in public/greeter-config.json (turnstileSiteKey). See README.md
+# in this folder.
 name = "carlosalves-greeter-token"
 main = "worker.js"
 compatibility_date = "2025-11-01"
