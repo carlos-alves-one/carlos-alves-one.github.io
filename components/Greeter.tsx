@@ -57,13 +57,13 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
     if (!document.querySelector('link[data-greeter-css]')) {
       const link = document.createElement('link')
       link.rel = 'stylesheet'
-      link.href = '/greeter/greeter.css?v=20261207-ag1'
+      link.href = '/greeter/greeter.css?v=20261207-ts1'
       link.setAttribute('data-greeter-css', '')
       document.head.appendChild(link)
     }
     if (!document.querySelector('script[data-greeter-js]')) {
       const script = document.createElement('script')
-      script.src = '/greeter/greeter.js?v=20261207-ag1'
+      script.src = '/greeter/greeter.js?v=20261207-ts1'
       script.async = true
       script.setAttribute('data-greeter-js', '')
       document.body.appendChild(script)
@@ -104,6 +104,44 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
             <p className="gr-status" data-gr-status>
               Checking whether Mira is free…
             </p>
+            <div className="gr-gate" data-gr-gate hidden>
+              <div className="gr-turnstile" data-gr-turnstile />
+              <div className="gr-fields" data-gr-fields hidden>
+                <div className="gr-field">
+                  <label htmlFor="gr-name">
+                    Your first name, so Mira knows who she’s talking to
+                  </label>
+                  <input
+                    id="gr-name"
+                    data-gr-name
+                    type="text"
+                    autoComplete="given-name"
+                    maxLength={40}
+                    placeholder="e.g. Jo"
+                  />
+                </div>
+                <div className="gr-field">
+                  <label htmlFor="gr-email">
+                    Email (optional) — if you’d like Carlos to follow up
+                  </label>
+                  <input
+                    id="gr-email"
+                    data-gr-email
+                    type="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    placeholder="you@example.co.uk"
+                  />
+                  <p className="gr-field-note" data-gr-email-note hidden>
+                    That email doesn’t look quite right — check it, or clear it
+                    to continue without one.
+                  </p>
+                  <p className="gr-field-help">
+                    Only used so Carlos can reply to you. Never shared.
+                  </p>
+                </div>
+              </div>
+            </div>
             <div className="gr-actions">
               <button type="button" className="gr-btn" data-gr-start hidden>
                 Start conversation

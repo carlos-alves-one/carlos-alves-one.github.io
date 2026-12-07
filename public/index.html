@@ -243,7 +243,7 @@
   .form-grid textarea{grid-column:1 / -1;min-height:110px;resize:vertical}
   @media (max-width:900px){ .form-grid{grid-template-columns:1fr} }
 </style>
-<link rel="stylesheet" href="/greeter/greeter.css?v=20261207-ag1">
+<link rel="stylesheet" href="/greeter/greeter.css?v=20261207-ts1">
 </head>
 <body>
 <header>
@@ -361,6 +361,21 @@
           </div>
           <p class="gr-caption" data-gr-caption aria-live="polite">Captions appear here as Mira speaks, so the key points carry with the sound off.</p>
           <p class="gr-status" data-gr-status>Checking whether Mira is free…</p>
+          <div class="gr-gate" data-gr-gate hidden>
+            <div class="gr-turnstile" data-gr-turnstile></div>
+            <div class="gr-fields" data-gr-fields hidden>
+              <div class="gr-field">
+                <label for="gr-name">Your first name, so Mira knows who she’s talking to</label>
+                <input id="gr-name" data-gr-name type="text" autocomplete="given-name" maxlength="40" placeholder="e.g. Jo">
+              </div>
+              <div class="gr-field">
+                <label for="gr-email">Email (optional) — if you’d like Carlos to follow up</label>
+                <input id="gr-email" data-gr-email type="email" autocomplete="email" maxlength="254" placeholder="you@example.co.uk">
+                <p class="gr-field-note" data-gr-email-note hidden>That email doesn’t look quite right — check it, or clear it to continue without one.</p>
+                <p class="gr-field-help">Only used so Carlos can reply to you. Never shared.</p>
+              </div>
+            </div>
+          </div>
           <div class="gr-actions">
             <button type="button" class="gr-btn" data-gr-start hidden>Start conversation</button>
             <button type="button" class="gr-btn gr-btn-ghost" data-gr-end hidden>End conversation</button>
@@ -778,6 +793,6 @@
   }
 })();
 </script>
-<script src="/greeter/greeter.js?v=20261207-ag1" defer></script>
+<script src="/greeter/greeter.js?v=20261207-ts1" defer></script>
 </body>
 </html>

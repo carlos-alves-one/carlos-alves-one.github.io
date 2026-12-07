@@ -51,6 +51,15 @@ html.gr-bar-on{--grbar:49px}
 .gr-caption{margin:14px 0 0;min-height:3.2em;font-size:15.5px;line-height:1.5;color:#f2f7f2;text-align:center}
 .gr-caption .gr-you{display:block;font-size:13.5px;font-style:italic;color:#bdd2c6;margin-bottom:4px}
 .gr-status{margin:8px 0 0;font-size:14px;color:#bdd2c6;text-align:center;min-height:1.4em}
+.gr-gate{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.gr-turnstile{min-height:65px;display:flex;justify-content:center}
+.gr-fields{width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.gr-field label{display:block;font-size:14px;font-weight:600;color:#f2f7f2;margin-bottom:6px}
+.gr-field input{width:100%;box-sizing:border-box;font:inherit;font-size:15.5px;padding:11px 14px;border-radius:10px;border:1px solid #2e6258;background:#0a2a27;color:#f2f7f2}
+.gr-field input::placeholder{color:#8fae9f}
+.gr-field input:focus{outline:2px solid #e8a44c;outline-offset:1px;border-color:#e8a44c}
+.gr-field-help{font-size:12.5px;color:#bdd2c6;margin:6px 0 0}
+.gr-field-note{font-size:13.5px;color:#f0b269;margin:6px 0 0}
 .gr-actions{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
 .gr-btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:700;font-size:15.5px;padding:12px 26px;border-radius:999px;min-height:46px;border:1px solid transparent;cursor:pointer;background:#e8a44c;color:#241503}
 .gr-btn[disabled]{opacity:.55;cursor:wait}
