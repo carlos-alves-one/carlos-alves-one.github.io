@@ -57,13 +57,13 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
     if (!document.querySelector('link[data-greeter-css]')) {
       const link = document.createElement('link')
       link.rel = 'stylesheet'
-      link.href = '/greeter/greeter.css?v=20261206-tr1'
+      link.href = '/greeter/greeter.css?v=20261207-ag1'
       link.setAttribute('data-greeter-css', '')
       document.head.appendChild(link)
     }
     if (!document.querySelector('script[data-greeter-js]')) {
       const script = document.createElement('script')
-      script.src = '/greeter/greeter.js?v=20261206-tr1'
+      script.src = '/greeter/greeter.js?v=20261207-ag1'
       script.async = true
       script.setAttribute('data-greeter-js', '')
       document.body.appendChild(script)
