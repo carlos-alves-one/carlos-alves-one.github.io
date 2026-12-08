@@ -1,12 +1,17 @@
 # Carlos Alves Consulting
 
-> Automating weekly reports, dashboards and forecasts for UK hospitality and health & wellness operators — built in your spreadsheets, no subscriptions.
+> Smarter Operations. Better Business Decisions. Powered by AI.
 
-Independent Data & AI Consultant helping UK catering and hospitality businesses and health & wellness businesses replace retyped weekly reports, with reporting automation built in your spreadsheets. Every engagement starts with a free 30-minute Weekly-Report Walkthrough.
+Independent Data & AI consultancy for UK hospitality & catering and health & wellness businesses, covering reporting automation, KPI dashboards, invoice reconciliation and forecasting — built in the spreadsheets and systems you already use. Every engagement starts with a free 30-minute consultation (the walkthrough).
 
 ## Pages
 
-- [Carlos Alves Consulting](https://carlosalves.uk/): Costs, orders and sales in one weekly report. No retyping. Independent Data & AI consultancy for UK hospitality and health & wellness businesses: reporting automation, KPI dashboards, invoice reconciliation and forecasting — built in the spreadsheets you already use.
+- [Carlos Alves Consulting](https://carlosalves.uk/): Independent Data & AI consultancy for UK hospitality & catering and health & wellness businesses: reporting automation, KPI dashboards, invoice reconciliation and forecasting, built in the spreadsheets and systems you already use.
+- [Services](https://carlosalves.uk/services/): The four services: Business Intelligence & Reporting, Data Analytics & Insights, AI & Business Automation, and Operational Cost Analysis.
+- [Sectors](https://carlosalves.uk/sectors/): The two sectors the consultancy serves, presented in equal depth: Hospitality & Catering and Health & Wellness — their operational challenges, relevant services and practical outcomes.
+- [About](https://carlosalves.uk/about/): Professional background, Data Science & AI qualifications, consulting approach, and technology and tools.
+- [Insights](https://carlosalves.uk/insights/): The guides: practical answers on reporting, forecasting, payroll, payments and inventory for UK hospitality & catering and health & wellness operators.
+- [Contact](https://carlosalves.uk/contact/): How to get in touch: book a free 30-minute consultation, email, or LinkedIn.
 - [Hospitality & Catering](https://carlosalves.uk/hospitality-catering/): Automating weekly reports, dashboards and forecasts for UK catering and hospitality businesses — built in your spreadsheets, no subscriptions.
 - [Health & Wellness](https://carlosalves.uk/health-wellness/): Weekly reporting automation for UK clinics, dental practices, gyms, care providers and wellness practitioners — built in your spreadsheets, no subscriptions.
 - [Booking confirmation](https://carlosalves.uk/confirmation/): The page a visitor sees after booking a walkthrough — what happens next, Google Meet, and email.
@@ -23,7 +28,7 @@ Independent Data & AI Consultant helping UK catering and hospitality businesses 
 
 ## Contact
 
-- Enquiries: use the contact form on any page of the site (name, email, message — sent on-site, answered within one working day). No phone number is published.
+- Enquiries: email carlos.alves.one@gmail.com or connect on LinkedIn: https://www.linkedin.com/in/carlos-alves-one. No phone number is published.
 - Book a free 30-minute Weekly-Report Walkthrough: https://carlosalves.uk/book/ — Mondays and Fridays, 3–6pm UK time.
 
 ## Case studies
