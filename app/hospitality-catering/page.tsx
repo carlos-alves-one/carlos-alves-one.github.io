@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
-import SiteHeader from '@/components/SiteHeader'
+import {
+  RedesignStyle,
+  RedesignHeader,
+  RedesignFooter,
+} from '@/components/RedesignChrome'
 import Hero from '@/components/Hero'
 import Services from '@/components/Services'
 import Demos from '@/components/Demos'
@@ -10,7 +14,6 @@ import About from '@/components/About'
 import FAQ from '@/components/FAQ'
 import Contact from '@/components/Contact'
 import Greeter from '@/components/Greeter'
-import Footer from '@/components/Footer'
 import BackToTop from '@/components/BackToTop'
 import {
   HomeMovedStyle,
@@ -55,7 +58,10 @@ export default function HospitalityCateringPage() {
   return (
     <main className="min-h-screen bg-[#0e3733] text-[#f2f7f2] sector-page">
       <HomeMovedStyle />
-      <SiteHeader />
+      <div className="rd">
+        <RedesignStyle />
+        <RedesignHeader current="sectors" />
+      </div>
       <MovedTop />
       <Hero />
       <Greeter sector="hospitality" />
@@ -70,7 +76,9 @@ export default function HospitalityCateringPage() {
       <About />
       <MovedSocial />
       <Contact />
-      <Footer />
+      <div className="rd">
+        <RedesignFooter />
+      </div>
       <BackToTop />
     </main>
   )
