@@ -24,12 +24,21 @@ export const metadata: Metadata = {
       'Independent Data & AI consultancy for UK hospitality and health & wellness businesses: reporting automation, KPI dashboards, invoice reconciliation and forecasting — built in the spreadsheets you already use.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
+    images: [
+      {
+        url: 'https://carlosalves.uk/og/hospitality-catering-v2.png',
+        width: 1200,
+        height: 627,
+        alt: 'Carlos Alves Consulting — Weekly reports without the retyping. Free 30-min Weekly-Report Walkthrough.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Carlos Alves Consulting — Data & AI for UK operators',
     description:
       'Independent Data & AI consultancy for UK hospitality and health & wellness businesses: reporting automation, KPI dashboards, invoice reconciliation and forecasting — built in the spreadsheets you already use.',
+    images: ['https://carlosalves.uk/og/hospitality-catering-v2.png'],
   },
   icons: { icon: '/assets/logo-carlos-alves.jpg' },
 }
@@ -57,30 +66,52 @@ const jsonLd = {
         'https://www.tiktok.com/@mrcarlosalves',
         'https://www.instagram.com/carlosalves.uk',
       ],
-      priceRange: 'Free walkthrough, then fixed fee quoted upfront',
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'How pricing works',
+        name: 'Services',
         itemListElement: [
           {
             '@type': 'Offer',
-            name: 'Weekly-Report Walkthrough',
-            description:
-              'Free 30-minute walkthrough. £0, no cost, no obligation. Mondays & Fridays, 3–6pm UK time.',
-            price: '0',
-            priceCurrency: 'GBP',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Business Intelligence & Reporting',
+              url: `${siteUrl}/services/#bi-reporting`,
+            },
           },
           {
             '@type': 'Offer',
-            name: 'Reporting Review',
-            description:
-              'Fixed fee, quoted after the free walkthrough once the scope is clear, agreed upfront, with a refund guarantee. No amount is published — no figure has been set.',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Data Analytics & Insights',
+              url: `${siteUrl}/services/#analytics-insights`,
+            },
           },
           {
             '@type': 'Offer',
-            name: 'Build & handover',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'AI & Business Automation',
+              url: `${siteUrl}/services/#ai-automation`,
+            },
+          },
+          {
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Operational Cost Analysis',
+              url: `${siteUrl}/services/#cost-analysis`,
+            },
+          },
+          {
+            '@type': 'Offer',
+            name: 'Free 30-minute walkthrough',
             description:
-              'Fixed price, quoted before we start. No hourly meter, no monthly subscription, you own everything outright.',
+              'Every engagement starts with a free 30-minute walkthrough of one weekly report — no cost and no obligation. Any further work is a fixed fee or a fixed price, quoted and agreed before the work starts; no amounts are published.',
+            itemOffered: {
+              '@type': 'Service',
+              name: 'Weekly-report walkthrough',
+              url: `${siteUrl}/book/`,
+            },
           },
         ],
       },
