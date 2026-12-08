@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
-import SiteHeader from '@/components/SiteHeader'
+import {
+  RedesignStyle,
+  RedesignHeader,
+  RedesignFooter,
+} from '@/components/RedesignChrome'
 import HealthHero from '@/components/health/HealthHero'
 import HealthServices from '@/components/health/HealthServices'
 import HealthWalkthrough from '@/components/health/HealthWalkthrough'
@@ -10,7 +14,6 @@ import HealthAbout from '@/components/health/HealthAbout'
 import HealthFAQ from '@/components/health/HealthFAQ'
 import HealthContact from '@/components/health/HealthContact'
 import Greeter from '@/components/Greeter'
-import HealthFooter from '@/components/health/HealthFooter'
 import BackToTop from '@/components/BackToTop'
 import {
   HomeMovedStyle,
@@ -55,7 +58,10 @@ export default function HealthWellnessPage() {
   return (
     <main className="min-h-screen bg-[#0e3733] text-[#f2f7f2] sector-page">
       <HomeMovedStyle />
-      <SiteHeader />
+      <div className="rd">
+        <RedesignStyle />
+        <RedesignHeader current="sectors" />
+      </div>
       <MovedTop />
       <HealthHero />
       <Greeter sector="health" />
@@ -70,7 +76,9 @@ export default function HealthWellnessPage() {
       <HealthAbout />
       <MovedSocial />
       <HealthContact />
-      <HealthFooter />
+      <div className="rd">
+        <RedesignFooter />
+      </div>
       <BackToTop />
     </main>
   )

@@ -25,8 +25,8 @@ const style = `
 .home-moved p{margin:0 0 .6rem}
 .home-moved a{color:var(--accent)}
 .home-moved .wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}
-.home-moved .moved-top{padding-top:calc(128px + var(--grbar,0px))}
-@media (min-width:1280px){.home-moved .moved-top{padding-top:calc(184px + var(--grbar,0px))}}
+.home-moved .moved-top{padding-top:calc(28px + var(--grbar,0px))}
+@media (min-width:1280px){.home-moved .moved-top{padding-top:calc(28px + var(--grbar,0px))}}
 @media (max-width:560px){.home-moved .wrap{padding-left:max(26px, env(safe-area-inset-left));padding-right:max(26px, env(safe-area-inset-right))}}
 .home-moved section{padding:28px 0}
 .home-moved [id]{scroll-margin-top:calc(136px + var(--grbar,0px))}
