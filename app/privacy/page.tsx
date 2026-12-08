@@ -6,14 +6,14 @@ import BackToTop from '@/components/BackToTop'
 export const metadata: Metadata = {
   title: 'Privacy policy | Carlos Alves Consulting',
   description:
-    'How Carlos Alves Consulting handles personal information: website enquiries, the Mira video greeter, and the WHOOP application used with Carlos\u2019s own WHOOP account.',
+    'How Carlos Alves Consulting handles personal information: website enquiries and the Mira video greeter.',
   alternates: { canonical: '/privacy/' },
   openGraph: {
     type: 'website',
     url: 'https://carlosalves.uk/privacy/',
     title: 'Privacy policy | Carlos Alves Consulting',
     description:
-      'How Carlos Alves Consulting handles personal information: website enquiries, the Mira video greeter, and the WHOOP application used with Carlos\u2019s own WHOOP account.',
+      'How Carlos Alves Consulting handles personal information: website enquiries and the Mira video greeter.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
   },
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     card: 'summary',
     title: 'Privacy policy | Carlos Alves Consulting',
     description:
-      'How Carlos Alves Consulting handles personal information: website enquiries, the Mira video greeter, and the WHOOP application used with Carlos\u2019s own WHOOP account.',
+      'How Carlos Alves Consulting handles personal information: website enquiries and the Mira video greeter.',
   },
 }
 
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
             What personal information we collect, why, and what your rights are
             &mdash; in plain English.
           </p>
-          <p className="mt-4 text-sm text-[#b0d2c2]">Last updated: 7 December 2026</p>
+          <p className="mt-4 text-sm text-[#b0d2c2]">Last updated: 8 December 2026</p>
         </div>
       </section>
 
@@ -99,48 +99,6 @@ export default function PrivacyPage() {
               Consulting, so that Carlos can review what visitors ask and follow up
               on enquiries. If you would rather not be recorded, please use the
               contact form instead.
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-[#15413c] border border-[#2e6258] p-6 sm:p-8">
-            <h2 className="text-2xl font-bold text-[#f2f7f2]">The WHOOP application</h2>
-            <p className="mt-3 text-[15px] md:text-base leading-relaxed text-[#d7e8df]">
-              Carlos Alves also uses a small application that connects to his own
-              WHOOP account. The application is authorised through WHOOP&rsquo;s
-              own sign-in (OAuth) flow, with the account holder&rsquo;s consent,
-              and it can only read data &mdash; it cannot change anything in the
-              account. With that consent, it reads:
-            </p>
-            <ul className="mt-3 list-disc pl-6 space-y-2 text-[15px] md:text-base leading-relaxed text-[#d7e8df]">
-              <li>
-                <strong className="text-[#f2f7f2]">Recovery data:</strong> recovery
-                score, heart rate variability and resting heart rate.
-              </li>
-              <li>
-                <strong className="text-[#f2f7f2]">Sleep data:</strong> how long
-                the account holder slept, sleep performance and time in each sleep
-                stage.
-              </li>
-              <li>
-                <strong className="text-[#f2f7f2]">Cycle data:</strong> daily
-                strain.
-              </li>
-              <li>
-                <strong className="text-[#f2f7f2]">Basic profile details:</strong>{' '}
-                name and email address.
-              </li>
-            </ul>
-            <p className="mt-3 text-[15px] md:text-base leading-relaxed text-[#d7e8df]">
-              The only purpose is to produce a personal morning health brief for
-              the account holder. The data is never sold, never shared with third
-              parties, never used for advertising or marketing, and never used to
-              make decisions about anyone else.
-            </p>
-            <p className="mt-3 text-[15px] md:text-base leading-relaxed text-[#d7e8df]">
-              Access tokens are held in secure storage. The account holder can
-              revoke the application&rsquo;s access at any time in their WHOOP
-              account settings, which ends the application&rsquo;s access. Briefs
-              already produced are the account holder&rsquo;s own records.
             </p>
           </div>
 
