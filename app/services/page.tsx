@@ -18,12 +18,21 @@ export const metadata: Metadata = {
       'Business intelligence & reporting, data analytics & insights, AI & business automation and operational cost analysis for UK hospitality & catering and health & wellness businesses — built in the spreadsheets you already use.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
+    images: [
+      {
+        url: 'https://carlosalves.uk/og/hospitality-catering-v2.png',
+        width: 1200,
+        height: 627,
+        alt: 'Carlos Alves Consulting — Weekly reports without the retyping. Free 30-min Weekly-Report Walkthrough.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Services | Carlos Alves Consulting',
     description:
       'Business intelligence & reporting, data analytics & insights, AI & business automation and operational cost analysis for UK hospitality & catering and health & wellness businesses — built in the spreadsheets you already use.',
+    images: ['https://carlosalves.uk/og/hospitality-catering-v2.png'],
   },
 }
 

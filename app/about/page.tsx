@@ -18,12 +18,21 @@ export const metadata: Metadata = {
       'Hospitality purchasing manager turned data scientist. Reporting automation, KPI dashboards, invoice reconciliation and forecasting for UK hospitality & catering and health & wellness businesses.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
+    images: [
+      {
+        url: 'https://carlosalves.uk/og/hospitality-catering-v2.png',
+        width: 1200,
+        height: 627,
+        alt: 'Carlos Alves Consulting — Weekly reports without the retyping. Free 30-min Weekly-Report Walkthrough.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'About | Carlos Alves Consulting',
     description:
       'Hospitality purchasing manager turned data scientist. Reporting automation, KPI dashboards, invoice reconciliation and forecasting for UK hospitality & catering and health & wellness businesses.',
+    images: ['https://carlosalves.uk/og/hospitality-catering-v2.png'],
   },
 }
 

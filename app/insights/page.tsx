@@ -18,12 +18,21 @@ export const metadata: Metadata = {
       'Short, practical answers to the questions operators actually ask — reporting, forecasting, payroll, payments and inventory, written in the language of the week, not in jargon.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
+    images: [
+      {
+        url: 'https://carlosalves.uk/og/hospitality-catering-v2.png',
+        width: 1200,
+        height: 627,
+        alt: 'Carlos Alves Consulting — Weekly reports without the retyping. Free 30-min Weekly-Report Walkthrough.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Insights | Carlos Alves Consulting',
     description:
       'Short, practical answers to the questions operators actually ask — reporting, forecasting, payroll, payments and inventory, written in the language of the week, not in jargon.',
+    images: ['https://carlosalves.uk/og/hospitality-catering-v2.png'],
   },
 }
 
