@@ -16,12 +16,21 @@ export const metadata: Metadata = {
       'How Carlos Alves Consulting handles personal information: website enquiries and the Mira video greeter.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
+    images: [
+      {
+        url: 'https://carlosalves.uk/og/hospitality-catering-v2.png',
+        width: 1200,
+        height: 627,
+        alt: 'Carlos Alves Consulting — Weekly reports without the retyping. Free 30-min Weekly-Report Walkthrough.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Privacy policy | Carlos Alves Consulting',
     description:
       'How Carlos Alves Consulting handles personal information: website enquiries and the Mira video greeter.',
+    images: ['https://carlosalves.uk/og/hospitality-catering-v2.png'],
   },
 }
 

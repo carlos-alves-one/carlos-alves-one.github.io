@@ -18,12 +18,21 @@ export const metadata: Metadata = {
       'Reporting, insight and automation for two UK sectors in equal depth: hospitality & catering, and health & wellness — weekly reports built in the spreadsheets you already use.',
     siteName: 'Carlos Alves Consulting',
     locale: 'en_GB',
+    images: [
+      {
+        url: 'https://carlosalves.uk/og/hospitality-catering-v2.png',
+        width: 1200,
+        height: 627,
+        alt: 'Carlos Alves Consulting — Weekly reports without the retyping. Free 30-min Weekly-Report Walkthrough.',
+      },
+    ],
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     title: 'Sectors | Carlos Alves Consulting',
     description:
       'Reporting, insight and automation for two UK sectors in equal depth: hospitality & catering, and health & wellness — weekly reports built in the spreadsheets you already use.',
+    images: ['https://carlosalves.uk/og/hospitality-catering-v2.png'],
   },
 }
 
