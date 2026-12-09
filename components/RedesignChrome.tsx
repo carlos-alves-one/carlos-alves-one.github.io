@@ -17,6 +17,8 @@
 
 import type { ReactNode } from 'react'
 
+import MobileMenuCloser from './MobileMenuCloser'
+
 const css = `
 .rd{
   --bg:#0e3733; --surface:#15413c; --surface-2:#1d4f47; --ink:#f2f7f2; --muted:#d7e8df; --line:#2e6258;
@@ -268,6 +270,7 @@ export function RedesignHeader({
 }) {
   return (
     <header>
+      <MobileMenuCloser />
       {topBar}
       <div className="wrap nav">
         <input
