@@ -61,7 +61,10 @@
   .eyebrow{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
   h1{font-size:clamp(42px,6.2vw,68px)}
   .lede{margin-top:22px;font-size:clamp(18px,2.4vw,21px);color:var(--muted);max-width:36em}
-  .hero-cta{margin-top:34px}
+  .hero-cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .hero-explore{margin-top:22px;font-size:15.5px;color:var(--muted)}
+  .hero-explore a{color:var(--accent);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;padding:6px 4px}
+  .hero-explore a:hover{text-decoration:underline;text-underline-offset:3px}
   .hero-note{margin-top:20px;font-size:14.5px;color:var(--muted)}
   /* Sections */
   section{padding:clamp(52px,7vw,84px) 0}
@@ -130,7 +133,9 @@
       <p class="lede">Practical data and AI solutions that help businesses save time, control costs and make better decisions.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/book/">Book a free 30-minute consultation</a>
+        <a class="btn btn-ghost" href="#greeter">Talk to Mira — free 15-minute introductory consultation</a>
       </div>
+      <p class="hero-explore">Or explore the website first: <a href="/services/">Services</a> · <a href="/sectors/">Sectors</a></p>
       <p class="hero-note">Independent Data &amp; AI consultancy for UK hospitality &amp; catering and health &amp; wellness businesses.</p>
     </div>
   </div>
