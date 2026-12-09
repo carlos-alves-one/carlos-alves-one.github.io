@@ -62,6 +62,7 @@
   h1{font-size:clamp(42px,6.2vw,68px)}
   .lede{margin-top:22px;font-size:clamp(18px,2.4vw,21px);color:var(--muted);max-width:36em}
   .hero-cta{margin-top:34px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .hero-mira-note{margin-top:14px;font-size:14.5px;color:var(--muted);max-width:38em}
   .hero-explore{margin-top:22px;font-size:15.5px;color:var(--muted)}
   .hero-explore a{color:var(--accent);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;padding:6px 4px}
   .hero-explore a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -133,8 +134,9 @@
       <p class="lede">Practical data and AI solutions that help businesses save time, control costs and make better decisions.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="/book/">Book a free 30-minute consultation</a>
-        <a class="btn btn-ghost" href="https://carlosalves.uk/hospitality-catering/#greeter">Talk to Mira — free 15-minute introductory consultation</a>
+        <a class="btn btn-ghost" id="mira-cta" href="https://carlosalves.uk/hospitality-catering/#greeter">Talk to Mira — free 15-minute introductory consultation</a>
       </div>
+      <p class="hero-mira-note" id="mira-note">Mira can hold only a limited number of conversations each day. If she's fully booked, she reopens the next day — and the free 30-minute consultation with Carlos is always open.</p>
       <p class="hero-explore">Or explore the website first: <a href="/services/">Services</a> · <a href="/sectors/">Sectors</a></p>
       <p class="hero-note">Independent Data &amp; AI consultancy for UK hospitality &amp; catering and health &amp; wellness businesses.</p>
     </div>
@@ -216,5 +218,29 @@
   </div>
 </footer>
 <script src="/greeter/greeter.js?v=20261207-ts1" defer></script>
+<script>
+(function () {
+  // Mira availability: if the day's conversation credits are used up,
+  // swap the hero button to the booking page. Any failure leaves the
+  // default state untouched — the visitor never sees an error.
+  var btn = document.getElementById("mira-cta");
+  var note = document.getElementById("mira-note");
+  if (!btn || !note || !window.fetch) return;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 6000) : null;
+  fetch("https://carlosalves-greeter-token.carlos-alves-one.workers.dev/availability",
+        ctrl ? { signal: ctrl.signal } : undefined)
+    .then(function (r) { return r && r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (timer) clearTimeout(timer);
+      if (data && data.available === false) {
+        btn.textContent = "Mira is fully booked today";
+        btn.setAttribute("href", "/book/");
+        note.textContent = "Mira reopens tomorrow. The free 30-minute consultation with Carlos is always open.";
+      }
+    })
+    .catch(function () { /* fail quiet */ });
+})();
+</script>
 </body>
 </html>
