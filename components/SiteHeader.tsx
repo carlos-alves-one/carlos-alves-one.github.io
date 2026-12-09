@@ -3,8 +3,8 @@
  *
  * Restyled to match the redesigned site header (see RedesignChrome):
  * same deep-green/gold bar, logo mark + wordmark, icon nav with
- * Services/Sectors dropdowns, gold Book a Consultation button, gold
- * wave line, sticky, hamburger menu on narrow screens. The markup and
+ * Services/Sectors dropdowns, gold Book a Consultation button,
+ * sticky, hamburger menu on narrow screens. The markup and
  * styles come from RedesignChrome so the two headers cannot drift.
  *
  * The greeter choice bar below is passed through unchanged: it is

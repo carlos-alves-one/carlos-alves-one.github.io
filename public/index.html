@@ -43,8 +43,8 @@
   .wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}
   @media (max-width:560px){ .wrap{padding-left:max(26px, env(safe-area-inset-left));padding-right:max(26px, env(safe-area-inset-right))} }
   /* Nav — dark green bar: logo mark + wordmark, icon nav with dropdowns,
-     gold pill on the current page, gold Book a Consultation button, gold
-     wave line along the bottom edge. Sticky on every page. */
+     gold pill on the current page, gold Book a Consultation button.
+     Sticky on every page. */
   header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-bottom:12px}
   .nav{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:2px;flex-wrap:wrap;position:relative}
   header .nav{max-width:1240px}
@@ -70,7 +70,6 @@
   .sub a:hover{background:rgba(232,164,76,.15);color:var(--accent)}
   .btn-book{background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:12px 20px;font-size:15.5px;min-height:48px;flex:none}
   .btn-book svg{width:18px;height:18px;flex:none}
-  .wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:14px;pointer-events:none}
   /* Mobile: hamburger menu (checkbox toggle, no JS needed) */
   .navtoggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
   .burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);align-items:center;justify-content:center;cursor:pointer;flex:none}
@@ -225,7 +224,6 @@
       <a href="/contact/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>Contact</a>
     </div>
   </div>
-  <svg class="wave" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 15 C 150 6, 300 22, 450 14 S 750 5, 900 13 S 1125 20, 1200 12" fill="none" stroke="#e8a44c" stroke-width="1.6" opacity=".65"/><path d="M0 19 C 180 11, 360 24, 540 17 S 900 9, 1200 17" fill="none" stroke="#e8a44c" stroke-width="1" opacity=".3"/></svg>
 </header>
 <main id="top">
   <div class="wrap hero">
