@@ -1,7 +1,9 @@
 /**
  * Redesign chrome — header, footer and shared styles matching the
- * redesigned static homepage (public/index.html) exactly: same nav
- * (Home | Services | Sectors | About | Insights | Contact), same palette
+ * redesigned static homepage (public/index.html) exactly: same header
+ * (logo mark + wordmark, icon nav with Services/Sectors dropdowns, gold
+ * pill on the current page, gold Book a Consultation button, gold wave
+ * line, sticky; hamburger menu on narrow screens), same palette
  * (deep green #0e3733, gold #e8a44c, white/cream), same typography and
  * spacing, same simple footer (copyright, Privacy, LinkedIn).
  *
@@ -12,6 +14,8 @@
  * is white or gold; dark text appears only on the gold buttons, exactly
  * as on the homepage.
  */
+
+import type { ReactNode } from 'react'
 
 const css = `
 .rd{
@@ -28,15 +32,73 @@ const css = `
 .rd a{color:inherit}
 .rd .wrap{max-width:1120px;margin:0 auto;padding-left:clamp(24px,5vw,44px);padding-right:clamp(24px,5vw,44px)}
 @media (max-width:560px){ .rd .wrap{padding-left:max(26px, env(safe-area-inset-left));padding-right:max(26px, env(safe-area-inset-right))} }
-.rd header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.rd .nav{display:flex;align-items:center;gap:18px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
-.rd .brand-logo{display:inline-flex;align-items:center;background:#ffffff;border-radius:10px;padding:6px 10px}
-.rd .brand-logo img{display:block;height:60px;width:auto}
-@media (max-width:767px){.rd .brand-logo img{height:52px}}
-.rd .navlinks{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap;align-items:center}
-.rd .navlinks a{text-decoration:none;font-size:15px;font-weight:600;padding:10px 13px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
-.rd .navlinks a:hover{background:var(--surface-2)}
-.rd .navlinks a[aria-current="page"]{color:var(--accent)}
+.rd header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-bottom:12px}
+.sector-page > .rd:has(> header){position:sticky;top:0;z-index:60}
+.sector-page > .rd:has(> header) > header{position:static}
+.rd .nav{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:2px;flex-wrap:wrap;position:relative}
+.rd header .nav{max-width:1240px}
+.rd .brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.rd .brand-mark{display:block;width:50px;height:56px;overflow:hidden;background:#ffffff;border-radius:9px;flex:none}
+.rd .brand-mark img{display:block;height:56px;width:auto;max-width:none;margin:3px 0 0 -1px}
+.rd .brand-text{display:flex;flex-direction:column;line-height:1.15}
+.rd .brand-name{font-size:20px;font-weight:700;color:var(--ink);letter-spacing:.01em;white-space:nowrap}
+.rd .brand-sub{font-size:13px;color:var(--accent);letter-spacing:.04em;white-space:nowrap}
+.rd .navlinks{display:flex;gap:2px;margin-left:auto;flex-wrap:nowrap;align-items:center}
+.rd .navlinks> a,.rd .navitem> a{text-decoration:none;font-size:15px;font-weight:600;padding:9px 11px;border-radius:999px;min-height:42px;display:inline-flex;align-items:center;gap:7px;color:var(--ink);white-space:nowrap}
+.rd .navlinks svg{width:18px;height:18px;flex:none}
+.rd .navlinks> a:hover,.rd .navitem> a:hover{background:var(--surface-2)}
+.rd .navlinks a[aria-current="page"]{color:var(--brand);background:rgba(232,164,76,.14);box-shadow:inset 0 0 0 1px var(--brand)}
+.rd .navlinks a[aria-current="page"]:hover{background:rgba(232,164,76,.22)}
+.rd .navitem{position:relative;display:inline-flex}
+.rd .navitem .chev{width:13px;height:13px;transition:transform .18s ease}
+.rd .navitem:hover .chev,.rd .navitem:focus-within .chev{transform:rotate(180deg)}
+.rd .sub{position:absolute;top:100%;left:50%;transform:translate(-50%,6px);min-width:264px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px;opacity:0;visibility:hidden;transition:opacity .18s ease,transform .18s ease,visibility .18s;box-shadow:0 18px 40px rgba(0,0,0,.35);z-index:30}
+.rd .sub::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+.rd .navitem:hover .sub,.rd .navitem:focus-within .sub{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.rd .sub a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;text-decoration:none;font-size:14.5px;font-weight:600;color:var(--ink);white-space:nowrap}
+.rd .sub a:hover{background:rgba(232,164,76,.15);color:var(--accent)}
+.rd .btn-book{background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:12px 20px;font-size:15.5px;min-height:48px;flex:none}
+.rd .btn-book svg{width:18px;height:18px;flex:none}
+.rd .wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:14px;pointer-events:none}
+.rd .navtoggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.rd .burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);align-items:center;justify-content:center;cursor:pointer;flex:none}
+.rd .burger svg{width:22px;height:22px}
+.rd .burger .ic-close{display:none}
+.rd .navtoggle:checked ~ .burger .ic-open{display:none}
+.rd .navtoggle:checked ~ .burger .ic-close{display:block}
+.rd .mobilemenu{display:none;flex:0 0 100%;flex-direction:column;padding:10px 0 6px;border-top:1px solid var(--line);margin-top:10px}
+.rd .mobilemenu a{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 8px;text-decoration:none;font-weight:600;font-size:16px;color:var(--ink);border-radius:8px}
+.rd .mobilemenu a svg{width:19px;height:19px;flex:none}
+.rd .mobilemenu a:hover{background:var(--surface-2)}
+.rd .mobilemenu a[aria-current="page"]{color:var(--brand)}
+.rd .mobilemenu .mm-sub{display:flex;flex-direction:column;margin:0 0 6px 18px;padding-left:14px;border-left:2px solid var(--line)}
+.rd .mobilemenu .mm-sub a{min-height:44px;font-size:15px;color:var(--muted);padding:8px}
+.rd .navtoggle:checked ~ .mobilemenu{display:flex}
+@media (max-width:1150px){
+  .rd .navlinks{display:none}
+  .rd .burger{display:inline-flex}
+  .rd .nav .btn-book{margin-left:auto}
+}
+@media (max-width:560px){
+  .rd header .nav{padding-left:14px;padding-right:14px;gap:9px}
+  .rd .brand{gap:8px}
+  .rd .brand-mark{width:40px;height:45px}
+  .rd .brand-mark img{height:45px;margin-top:2px}
+  .rd .brand-name{font-size:16px}
+  .rd .brand-sub{font-size:11.5px}
+  .rd .nav .btn-book{padding:10px 12px;font-size:13.5px;min-height:44px;border-radius:10px;gap:6px}
+  .rd .nav .btn-book svg{width:16px;height:16px}
+  .rd .burger{width:40px;height:40px}
+}
+@media (max-width:420px){
+  .rd .nav{gap:8px}
+  .rd .brand-mark{width:38px;height:43px}
+  .rd .brand-mark img{height:43px}
+  .rd .brand-name{font-size:15px}
+  .rd .nav .btn-book{padding:9px 10px;font-size:13px}
+  .rd .nav .btn-book svg{display:none}
+  .rd .burger{width:38px;height:38px}
+}
 .rd .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:999px;min-height:48px;border:1px solid transparent;cursor:pointer}
 .rd .btn-primary{background:var(--brand);color:var(--brand-ink)}
 .rd .hero{padding-top:clamp(56px,9vw,104px);padding-bottom:clamp(48px,7vw,80px)}
@@ -67,46 +129,271 @@ const css = `
 .rd footer{border-top:1px solid var(--line);padding:28px 0 40px;color:#d7e8df;font-size:14.5px}
 .rd footer .wrap{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center}
 .rd footer a{font-weight:600;text-decoration:underline;text-underline-offset:2px}
-@media (max-width:900px){ .rd .two,.rd .grid3{grid-template-columns:1fr} .rd .navlinks{margin-left:0} }
+@media (max-width:900px){ .rd .two,.rd .grid3{grid-template-columns:1fr} }
 `
 
 export function RedesignStyle() {
   return <style dangerouslySetInnerHTML={{ __html: css }} />
 }
 
-const NAV_ITEMS = [
-  { key: 'home', label: 'Home', href: '/' },
-  { key: 'services', label: 'Services', href: '/services/' },
-  { key: 'sectors', label: 'Sectors', href: '/sectors/' },
-  { key: 'about', label: 'About', href: '/about/' },
-  { key: 'insights', label: 'Insights', href: '/insights/' },
-  { key: 'contact', label: 'Contact', href: '/contact/' },
+const iconProps = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 1.8,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+} as const
+
+const ICONS = {
+  home: (
+    <svg {...iconProps}>
+      <path d="M3 11.2 12 3l9 8.2" />
+      <path d="M5.5 9.5V21h13V9.5" />
+      <path d="M9.5 21v-6h5v6" />
+    </svg>
+  ),
+  layers: (
+    <svg {...iconProps}>
+      <path d="M12 3 21 8l-9 5-9-5 9-5Z" />
+      <path d="m3 13.5 9 5 9-5" />
+    </svg>
+  ),
+  chart: (
+    <svg {...iconProps}>
+      <path d="M3 3v18h18" />
+      <path d="M8 17v-6" />
+      <path d="M13 17V7" />
+      <path d="M18 17v-9" />
+    </svg>
+  ),
+  news: (
+    <svg {...iconProps}>
+      <rect x="3" y="4.5" width="15" height="15" rx="2" />
+      <path d="M18 9.5h1a2 2 0 0 1 2 2V17a2.5 2.5 0 0 1-2.5 2.5H18" />
+      <path d="M6.5 8.5h8M6.5 12h8M6.5 15.5h5" />
+    </svg>
+  ),
+  person: (
+    <svg {...iconProps}>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M4.5 20.5c1.4-3.8 4.3-5.5 7.5-5.5s6.1 1.7 7.5 5.5" />
+    </svg>
+  ),
+  mail: (
+    <svg {...iconProps}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3.5 7 8.5 6 8.5-6" />
+    </svg>
+  ),
+  calendar: (
+    <svg {...iconProps}>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M3 10h18" />
+      <path d="M8 3v4M16 3v4" />
+    </svg>
+  ),
+}
+
+function Chevron() {
+  return (
+    <svg
+      className="chev"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  )
+}
+
+type NavChild = { label: string; href: string }
+type NavItem = {
+  key: string
+  label: string
+  href: string
+  icon: ReactNode
+  children?: NavChild[]
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { key: 'home', label: 'Home', href: '/', icon: ICONS.home },
+  {
+    key: 'services',
+    label: 'Services',
+    href: '/services/',
+    icon: ICONS.layers,
+    children: [
+      {
+        label: 'Business Intelligence & Reporting',
+        href: '/services/#bi-reporting-h',
+      },
+      {
+        label: 'Data Analytics & Insights',
+        href: '/services/#analytics-insights-h',
+      },
+      { label: 'AI & Business Automation', href: '/services/#ai-automation-h' },
+      {
+        label: 'Operational Cost Analysis',
+        href: '/services/#cost-analysis-h',
+      },
+    ],
+  },
+  {
+    key: 'sectors',
+    label: 'Sectors',
+    href: '/sectors/',
+    icon: ICONS.chart,
+    children: [
+      { label: 'Hospitality & Catering', href: '/hospitality-catering/' },
+      { label: 'Health & Wellness', href: '/health-wellness/' },
+    ],
+  },
+  { key: 'insights', label: 'Insights', href: '/insights/', icon: ICONS.news },
+  { key: 'about', label: 'About', href: '/about/', icon: ICONS.person },
+  { key: 'contact', label: 'Contact', href: '/contact/', icon: ICONS.mail },
 ]
 
-export function RedesignHeader({ current }: { current?: string }) {
+export function RedesignHeader({
+  current,
+  topBar,
+}: {
+  current?: string
+  topBar?: ReactNode
+}) {
   return (
     <header>
+      {topBar}
       <div className="wrap nav">
+        <input
+          className="navtoggle"
+          type="checkbox"
+          id="rd-nav-toggle"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
         <a className="brand" href="/" aria-label="Carlos Alves Consulting — home">
-          <span className="brand-logo">
-            <img
-              src="/assets/logo-carlos-alves.jpg"
-              alt="Carlos Alves Consulting — carlosalves.uk"
-            />
+          <span className="brand-mark">
+            <img src="/assets/logo-carlos-alves.jpg" alt="Carlos Alves Consulting" />
+          </span>
+          <span className="brand-text">
+            <span className="brand-name">Carlos Alves</span>
+            <span className="brand-sub">carlosalves.uk</span>
           </span>
         </a>
         <nav className="navlinks" aria-label="Main">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.key}
-              href={item.href}
-              aria-current={current === item.key ? 'page' : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) =>
+            item.children ? (
+              <span className="navitem" key={item.key}>
+                <a
+                  href={item.href}
+                  aria-current={current === item.key ? 'page' : undefined}
+                >
+                  {item.icon}
+                  {item.label} <Chevron />
+                </a>
+                <span className="sub">
+                  {item.children.map((child) => (
+                    <a key={child.href} href={child.href}>
+                      {child.label}
+                    </a>
+                  ))}
+                </span>
+              </span>
+            ) : (
+              <a
+                key={item.key}
+                href={item.href}
+                aria-current={current === item.key ? 'page' : undefined}
+              >
+                {item.icon}
+                {item.label}
+              </a>
+            ),
+          )}
         </nav>
+        <a className="btn btn-book" href="/book/">
+          {ICONS.calendar}Book a Consultation
+        </a>
+        <label
+          className="burger"
+          htmlFor="rd-nav-toggle"
+          aria-label="Open or close the menu"
+        >
+          <svg
+            className="ic-open"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <svg
+            className="ic-close"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            aria-hidden
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </label>
+        <div className="mobilemenu">
+          {NAV_ITEMS.map((item) => (
+            <span key={item.key} style={{ display: 'contents' }}>
+              <a
+                href={item.href}
+                aria-current={current === item.key ? 'page' : undefined}
+              >
+                {item.icon}
+                {item.label}
+              </a>
+              {item.children ? (
+                <span className="mm-sub">
+                  {item.children.map((child) => (
+                    <a key={child.href} href={child.href}>
+                      {child.label}
+                    </a>
+                  ))}
+                </span>
+              ) : null}
+            </span>
+          ))}
+        </div>
       </div>
+      <svg
+        className="wave"
+        viewBox="0 0 1200 24"
+        preserveAspectRatio="none"
+        aria-hidden
+        focusable="false"
+      >
+        <path
+          d="M0 15 C 150 6, 300 22, 450 14 S 750 5, 900 13 S 1125 20, 1200 12"
+          fill="none"
+          stroke="#e8a44c"
+          strokeWidth="1.6"
+          opacity=".65"
+        />
+        <path
+          d="M0 19 C 180 11, 360 24, 540 17 S 900 9, 1200 17"
+          fill="none"
+          stroke="#e8a44c"
+          strokeWidth="1"
+          opacity=".3"
+        />
+      </svg>
     </header>
   )
 }
