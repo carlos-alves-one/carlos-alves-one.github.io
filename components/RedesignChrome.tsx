@@ -2,8 +2,8 @@
  * Redesign chrome — header, footer and shared styles matching the
  * redesigned static homepage (public/index.html) exactly: same header
  * (logo mark + wordmark, icon nav with Services/Sectors dropdowns, gold
- * pill on the current page, gold Book a Consultation button, gold wave
- * line, sticky; hamburger menu on narrow screens), same palette
+ * pill on the current page, gold Book a Consultation button,
+ * sticky; hamburger menu on narrow screens), same palette
  * (deep green #0e3733, gold #e8a44c, white/cream), same typography and
  * spacing, same simple footer (copyright, Privacy, LinkedIn).
  *
@@ -59,7 +59,6 @@ const css = `
 .rd .sub a:hover{background:rgba(232,164,76,.15);color:var(--accent)}
 .rd .btn-book{background:var(--brand);color:var(--brand-ink);border-radius:12px;padding:12px 20px;font-size:15.5px;min-height:48px;flex:none}
 .rd .btn-book svg{width:18px;height:18px;flex:none}
-.rd .wave{position:absolute;left:0;right:0;bottom:0;width:100%;height:14px;pointer-events:none}
 .rd .navtoggle{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .rd .burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);align-items:center;justify-content:center;cursor:pointer;flex:none}
 .rd .burger svg{width:22px;height:22px}
@@ -372,28 +371,6 @@ export function RedesignHeader({
           ))}
         </div>
       </div>
-      <svg
-        className="wave"
-        viewBox="0 0 1200 24"
-        preserveAspectRatio="none"
-        aria-hidden
-        focusable="false"
-      >
-        <path
-          d="M0 15 C 150 6, 300 22, 450 14 S 750 5, 900 13 S 1125 20, 1200 12"
-          fill="none"
-          stroke="#e8a44c"
-          strokeWidth="1.6"
-          opacity=".65"
-        />
-        <path
-          d="M0 19 C 180 11, 360 24, 540 17 S 900 9, 1200 17"
-          fill="none"
-          stroke="#e8a44c"
-          strokeWidth="1"
-          opacity=".3"
-        />
-      </svg>
     </header>
   )
 }
