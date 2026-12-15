@@ -63,7 +63,7 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
     }
     if (!document.querySelector('script[data-greeter-js]')) {
       const script = document.createElement('script')
-      script.src = '/greeter/greeter.js?v=20261207-ts1'
+      script.src = '/greeter/greeter.js?v=20261215-off1'
       script.async = true
       script.setAttribute('data-greeter-js', '')
       document.body.appendChild(script)
@@ -156,6 +156,12 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
               <a href={BOOKING_URL}>book the free 30-minute walkthrough</a>, or{' '}
               <a href="#contact">write via the contact form</a> — Carlos replies by email.
             </p>
+            <p className="gr-busy" data-gr-off hidden>
+              Mira is not available at the moment — her video service is being
+              updated, and she will be back soon. You can read the answers below,{' '}
+              <a href={BOOKING_URL}>book the free 30-minute walkthrough</a>, or{' '}
+              <a href="#contact">write via the contact form</a> — Carlos replies by email.
+            </p>
             <p className="gr-note">
               Each conversation is capped at 15 minutes; a typical visit takes under
               two. Mira is powered by Nuance Labs, which records and processes
@@ -224,3 +230,4 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
     </section>
   )
 }
+

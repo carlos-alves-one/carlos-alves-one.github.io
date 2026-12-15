@@ -24,8 +24,9 @@
  *   (config.mintBaseUrl) keeps the key server-side and hands this page a
  *   short-lived, one-conversation token. The heavy calling library
  *   (/greeter/greeter-live.js) is loaded only after a visitor clicks Start.
- * - Kill switch: /greeter-config.json "enabled": false hides the live
- *   panel on every page; the written greeter stays.
+ * - Kill switch: /greeter-config.json "enabled": false removes Start
+ *   and the choice bar on every page and shows the panel's plain
+ *   not-available notice instead; the written greeter stays.
  * - Transcript: the finished lines of a conversation (Mira's from the
  *   bundle's onAgentLine, the visitor's from onUserLine) are collected in
  *   memory and, when the conversation ends — or the tab closes — posted
@@ -647,10 +648,29 @@
       .then(function (cfg) {
         config = cfg || {};
         if (config.enabled === false) {
-          // Kill switch: live panel off, written greeter stays. The
-          // choice bar is never revealed, so no dead "Talk" route.
-          livePanel.hidden = true;
+          // Kill switch: no Start and no choice bar, so no dead "Talk"
+          // route — but the panel stays visible with the plain
+          // not-available notice ([data-gr-off]) rather than vanishing
+          // silently, so visitors know Mira is off and why. Pages whose
+          // markup predates the notice fall back to hiding the panel.
           state = "disabled";
+          var offNotice = $(root, "[data-gr-off]");
+          if (offNotice) {
+            offNotice.hidden = false;
+            busy.hidden = true;
+            startBtn.hidden = true;
+            endBtn.hidden = true;
+            if (gateEl) gateEl.hidden = true;
+            if (caption) caption.hidden = true;
+            setStatus("");
+            if (stageNote) {
+              var stageTitle = stageNote.querySelector(".gr-stage-title");
+              if (stageTitle)
+                stageTitle.textContent = "Mira is not available at the moment";
+            }
+          } else {
+            livePanel.hidden = true;
+          }
           return;
         }
         // Greeter is on: offer the choice bar at the top of the page.
