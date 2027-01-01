@@ -57,13 +57,13 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
     if (!document.querySelector('link[data-greeter-css]')) {
       const link = document.createElement('link')
       link.rel = 'stylesheet'
-      link.href = '/greeter/greeter.css?v=20261207-ts1'
+      link.href = '/greeter/greeter.css?v=20270101-eg1'
       link.setAttribute('data-greeter-css', '')
       document.head.appendChild(link)
     }
     if (!document.querySelector('script[data-greeter-js]')) {
       const script = document.createElement('script')
-      script.src = '/greeter/greeter.js?v=20261215-off1'
+      script.src = '/greeter/greeter.js?v=20270101-eg1'
       script.async = true
       script.setAttribute('data-greeter-js', '')
       document.body.appendChild(script)
@@ -122,7 +122,8 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
                 </div>
                 <div className="gr-field">
                   <label htmlFor="gr-email">
-                    Email (optional) — if you’d like Carlos to follow up
+                    Your email — Mira sends a short code to it to check it’s
+                    yours
                   </label>
                   <input
                     id="gr-email"
@@ -133,13 +134,63 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
                     placeholder="you@example.co.uk"
                   />
                   <p className="gr-field-note" data-gr-email-note hidden>
-                    That email doesn’t look quite right — check it, or clear it
-                    to continue without one.
+                    That email doesn’t look quite right — check it and try
+                    again.
                   </p>
                   <p className="gr-field-help">
-                    Only used so Carlos can reply to you. Never shared.
+                    Only used to check it’s really you and so Carlos can
+                    reply to you. Never shared.
                   </p>
                 </div>
+                <p className="gr-field-help">
+                  Before you start, Mira checks your email with a short
+                  code — it takes a moment.
+                </p>
+              </div>
+              <div className="gr-code-step" data-gr-code-step hidden>
+                <p className="gr-code-sent">
+                  We’ve sent a 6-digit code to{' '}
+                  <strong data-gr-code-email>your email address</strong>.
+                  Type it here — it arrives within a minute or two. Check
+                  your spam folder if you can’t see it.
+                </p>
+                <div className="gr-field">
+                  <label htmlFor="gr-code">Your 6-digit code</label>
+                  <input
+                    id="gr-code"
+                    data-gr-code
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    placeholder="123456"
+                  />
+                </div>
+                <p className="gr-field-note" data-gr-code-note hidden />
+                <button
+                  type="button"
+                  className="gr-btn gr-code-check"
+                  data-gr-code-check
+                >
+                  Check code and start
+                </button>
+                <p className="gr-code-links">
+                  <button
+                    type="button"
+                    className="gr-linkbtn"
+                    data-gr-code-resend
+                    disabled
+                  >
+                    Send a new code
+                  </button>
+                  <button
+                    type="button"
+                    className="gr-linkbtn"
+                    data-gr-code-change
+                  >
+                    Use a different email
+                  </button>
+                </p>
               </div>
             </div>
             <div className="gr-actions">
@@ -175,8 +226,12 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
                 Privacy Policy
               </a>
               . A transcript of the conversation is also sent to Carlos Alves
-              Consulting, so Carlos can review what visitors ask. By tapping
-              Start conversation, you agree to that recording and transcript.
+              Consulting, so Carlos can review what visitors ask. Before the
+              conversation starts, your email address is checked with a short
+              code sent via Resend, our email provider — the address is used
+              only to check it is yours and so Carlos can follow up. By
+              tapping Check code and start, you agree to that recording and
+              transcript.
             </p>
           </div>
 
