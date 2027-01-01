@@ -6,18 +6,24 @@
  * - Before a Start button is offered, a pre-check asks the token service
  *   whether a conversation can start (allowance left, nobody else talking).
  *   If the check fails, the visitor sees the busy message straight away.
- * - Human check + introductions: once the pre-check passes, the panel runs
- *   a Cloudflare Turnstile check (sitekey in /greeter-config.json), then
- *   asks the visitor's first name and an optional follow-up email. Start
- *   is offered only when the check has passed, a first name is present
- *   and the email is empty or well-formed. The check token, name and
- *   email travel with the mint request; the token service verifies the
- *   token server-side before minting, adds the name to that session's
- *   prompt, and stores name/email on the transcript record. Check tokens
- *   are single-use: after any mint attempt (and after each conversation)
- *   the widget is reset, so a fresh check precedes every start. If the
- *   Turnstile script cannot load, or the check errors or expires, the
- *   panel falls back to the busy message — never a broken control.
+ * - Human check + introductions + email gate: once the pre-check passes,
+ *   the panel runs a Cloudflare Turnstile check (sitekey in
+ *   /greeter-config.json), then asks the visitor's first name and email
+ *   address — both required. "Send my code" asks the token service to
+ *   email a 6-digit code to that address (the service verifies the
+ *   Turnstile token server-side at that point, so bots never reach the
+ *   email step); the visitor types the code back, the service confirms
+ *   it and issues a short-lived single-use grant, and only then does
+ *   Start run — the live bundle passes the grant with the mint request
+ *   and the service mints only against a valid grant, taking the name
+ *   and verified email from the grant rather than from the page. The
+ *   verification is not kept: after each conversation the widget is
+ *   reset and a second conversation goes through the whole gate again.
+ *   Check tokens are single-use: after a code has been sent (and after
+ *   each conversation) the widget is reset, so a fresh check precedes
+ *   every new gate run. If the Turnstile script cannot load, or the
+ *   check errors or expires, the panel falls back to the busy message —
+ *   never a broken control, and never a raw error shown to a visitor.
  * - Click-to-start only. Nothing autoplays, nothing auto-retries: retries
  *   would burn the day's small beta allowance.
  * - The browser never holds the Nuance API key. A separate token service
@@ -47,10 +53,11 @@
   "use strict";
 
   var CONFIG_URL = "/greeter-config.json";
-  var LIVE_BUNDLE_URL = "/greeter/greeter-live.js?v=20261207-ts1";
+  var LIVE_BUNDLE_URL = "/greeter/greeter-live.js?v=20270101-eg1";
   var TURNSTILE_API_URL =
     "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
   var PRE_CHECK_TIMEOUT_MS = 6000;
+  var CODE_REQUEST_TIMEOUT_MS = 20000;
   var START_TIMEOUT_MS = 45000;
 
   function $(root, sel) {
@@ -123,6 +130,13 @@
     var nameInput = $(root, "[data-gr-name]");
     var emailInput = $(root, "[data-gr-email]");
     var emailNote = $(root, "[data-gr-email-note]");
+    var codeStepEl = $(root, "[data-gr-code-step]");
+    var codeInput = $(root, "[data-gr-code]");
+    var codeEmailEl = $(root, "[data-gr-code-email]");
+    var codeNote = $(root, "[data-gr-code-note]");
+    var codeCheckBtn = $(root, "[data-gr-code-check]");
+    var codeResendBtn = $(root, "[data-gr-code-resend]");
+    var codeChangeBtn = $(root, "[data-gr-code-change]");
     if (!livePanel || !startBtn || !endBtn || !busy || !status) return;
 
     // The choice bar lives in the page header, outside this section; there
@@ -213,11 +227,18 @@
       } catch (e) {}
     });
 
-    // --- Pre-start gate: Turnstile check, then name (+ optional email) ---
+    // --- Pre-start gate: Turnstile check, name + email, then the code ---
     var turnstileToken = null;
     var turnstileWidgetId = null;
-    // Snapshots taken at Start, so the transcript records exactly the
-    // details the conversation was minted with.
+    // The single-use grant the token service issues once a code checks
+    // out, and the address the current code was sent to. The grant is
+    // what Start actually runs on; it is cleared whenever the gate
+    // resets, so nothing verified is ever kept for a later visit.
+    var verifyGrant = null;
+    var codeSentEmail = "";
+    var resendTimer = null;
+    // Snapshots taken once the email is verified, so the transcript
+    // records exactly the details the conversation was minted with.
     var visitorNameValue = "";
     var visitorEmailValue = "";
 
@@ -239,17 +260,15 @@
       if (emailNote) emailNote.hidden = !show;
     }
 
-    // Empty is fine (the field is optional); a non-empty value must be
-    // shaped like an email address. Keeps the inline note in step.
+    // The email is required now — Mira sends the code to it — so it
+    // must be present and shaped like an email address. The inline
+    // note shows only for a typed-but-malformed value; an empty field
+    // simply keeps the gate unready.
     function emailOk() {
-      if (!emailInput) return true;
+      if (!emailInput) return false;
       var v = emailInput.value.trim();
-      if (!v) {
-        setEmailNote(false);
-        return true;
-      }
-      var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-      setEmailNote(!ok);
+      var ok = !!v && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+      setEmailNote(!!v && !ok);
       return ok;
     }
 
@@ -259,6 +278,46 @@
         !!sanitizeName(nameInput ? nameInput.value : "") &&
         emailOk()
       );
+    }
+
+    function workerUrl(path) {
+      return config.mintBaseUrl.replace(/\/+$/, "") + path;
+    }
+
+    function setCodeNote(text) {
+      if (!codeNote) return;
+      codeNote.textContent = text || "";
+      codeNote.hidden = !text;
+    }
+
+    // The resend link stays disabled for the cooldown the service
+    // enforces between sends (60 seconds), with the seconds left in
+    // its label, so a visitor can see why it is waiting.
+    function startResendCooldown(seconds) {
+      if (!codeResendBtn) return;
+      var remaining = typeof seconds === "number" && seconds > 0 ? seconds : 60;
+      codeResendBtn.disabled = true;
+      codeResendBtn.textContent = "Send a new code (" + remaining + ")";
+      if (resendTimer) clearInterval(resendTimer);
+      resendTimer = setInterval(function () {
+        remaining -= 1;
+        if (remaining <= 0) {
+          stopResendCooldown();
+        } else {
+          codeResendBtn.textContent = "Send a new code (" + remaining + ")";
+        }
+      }, 1000);
+    }
+
+    function stopResendCooldown() {
+      if (resendTimer) {
+        clearInterval(resendTimer);
+        resendTimer = null;
+      }
+      if (codeResendBtn) {
+        codeResendBtn.disabled = false;
+        codeResendBtn.textContent = "Send a new code";
+      }
     }
 
     var turnstileApiPromise = null;
@@ -322,7 +381,7 @@
                 turnstileToken = token;
                 if (fieldsEl) fieldsEl.hidden = false;
                 setStatus(
-                  "Thanks — that's the human check done. Now, who is Mira talking to? Your first name is enough."
+                  "Thanks — that's the human check done. Now, who is Mira talking to? Your first name and your email — Mira sends a short code to the email to check it's yours."
                 );
                 refreshGate();
               },
@@ -343,17 +402,26 @@
       );
     }
 
-    // Check tokens are single-use: once a mint has been attempted (or a
+    // Check tokens are single-use: once a code has been sent (or a
     // conversation has ended), the widget resets and the fields hide
-    // until a fresh check passes. Typed values stay in the inputs.
+    // until a fresh check passes. The whole gate resets with it — the
+    // code step collapses and any grant is dropped, so a later start
+    // goes through the full gate again. Typed values stay in the
+    // inputs.
     function resetTurnstile() {
       turnstileToken = null;
+      verifyGrant = null;
+      codeSentEmail = "";
       if (turnstileWidgetId !== null && window.turnstile) {
         try {
           window.turnstile.reset(turnstileWidgetId);
         } catch (e) {}
       }
       if (fieldsEl) fieldsEl.hidden = true;
+      if (codeStepEl) codeStepEl.hidden = true;
+      if (codeInput) codeInput.value = "";
+      setCodeNote("");
+      stopResendCooldown();
     }
 
     function refreshGate() {
@@ -366,7 +434,7 @@
         endBtn.hidden = true;
         setStatus(
           turnstileToken
-            ? "Add your first name and Mira can start."
+            ? "Add your first name and your email, and Mira can send your code."
             : "One quick check before you start."
         );
       }
@@ -387,6 +455,7 @@
       startBtn.hidden = true;
       gateEl.hidden = false;
       if (fieldsEl) fieldsEl.hidden = !turnstileToken;
+      if (codeStepEl) codeStepEl.hidden = true;
       setStatus("Before you start, one quick check to show you're human.");
       renderTurnstile();
     }
@@ -404,26 +473,304 @@
       setStatus("");
     }
 
+    // The fields are complete: the primary button at this stage is
+    // "Send my code", not Start — the conversation itself only starts
+    // once the code has checked out.
     function showReady(label) {
       state = "ready";
       busy.hidden = true;
       endBtn.hidden = true;
       startBtn.hidden = false;
       startBtn.disabled = false;
-      startBtn.textContent = label || "Start conversation";
+      startBtn.textContent = label || "Send my code";
       setStatus(
-        startAttempted
-          ? "Ready when you are."
-          : "Ready when you are. Mira speaks first, then it's over to you."
+        "Ready when you are — tap Send my code and Mira will email you a short code to check the address is yours."
       );
       if (barStartWanted) {
         // The visitor tapped "Talk to Mira" while the pre-check was still
-        // running; now that a start can work, honour the tap.
+        // running; now that the gate can proceed, honour the tap.
         barStartWanted = false;
         setTimeout(function () {
-          if (state === "ready") start();
+          if (state === "ready") startBtn.click();
         }, 600);
       }
+    }
+
+    var SEND_FAILED_MESSAGE =
+      "We couldn't send the code just now. Check the address is right and try again in a moment — or book the free walkthrough or use the contact form instead; both are below.";
+
+    // Ask the token service to email a code. Used for the first send
+    // (from the fields, behind the passed human check) and for resends
+    // from the code step (bounded by the service's resend caps). Every
+    // failure lands on plain wording from the approved set — never a
+    // raw error.
+    function requestCode(isResend) {
+      if (!config || !config.mintBaseUrl) {
+        showBusy();
+        return;
+      }
+      var name = sanitizeName(nameInput ? nameInput.value : "");
+      var email = isResend
+        ? codeSentEmail
+        : emailInput
+          ? emailInput.value.trim()
+          : "";
+      if (!isResend) {
+        if (state !== "ready") return;
+        state = "sending";
+        startBtn.disabled = true;
+        startBtn.textContent = "Sending your code…";
+      } else {
+        setCodeNote("");
+        if (codeResendBtn) codeResendBtn.disabled = true;
+      }
+      fetchWithTimeout(
+        workerUrl(config.verifyPath || "/verify-email"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            turnstileToken: turnstileToken || "",
+            visitorName: name,
+            visitorEmail: email,
+          }),
+        },
+        CODE_REQUEST_TIMEOUT_MS
+      )
+        .then(function (res) {
+          return res
+            .json()
+            .catch(function () {
+              return {};
+            })
+            .then(function (data) {
+              return { status: res.status, data: data || {} };
+            });
+        })
+        .then(
+          function (result) {
+            var error = result.data.error || "";
+            if (result.status === 200 && result.data.sent) {
+              enterCodeStep(email);
+              return;
+            }
+            if (error === "invalid_email" || error === "invalid_name") {
+              // Checked before the human check is spent, so the passed
+              // check survives: show the inline note and let them fix it.
+              if (!isResend) {
+                setEmailNote(error === "invalid_email");
+                state = "ready";
+                startBtn.disabled = false;
+                startBtn.textContent = "Send my code";
+                if (error === "invalid_name") {
+                  setStatus("Add your first name, and Mira can send your code.");
+                }
+              } else {
+                setCodeNote(
+                  "That email doesn't look quite right — use a different email to start again."
+                );
+                stopResendCooldown();
+              }
+              return;
+            }
+            if (result.status === 403) {
+              // The human check itself was refused: the panel degrades
+              // to its plain busy wording, as with every check failure.
+              resetTurnstile();
+              showBusy();
+              return;
+            }
+            if (error === "resend_too_soon") {
+              setCodeNote(
+                "We've just sent a code to that address — give it a minute or two to arrive, then tap 'Send a new code' if it hasn't."
+              );
+              startResendCooldown(result.data.retryAfterSeconds || 60);
+              return;
+            }
+            if (error === "too_many_sends") {
+              if (isResend) {
+                setCodeNote(
+                  "That's several codes in the last hour, so we've paused sending for a bit. You can still book the free walkthrough or use the contact form below."
+                );
+                if (codeResendBtn) codeResendBtn.disabled = true;
+              } else {
+                resetTurnstile();
+                state = "verify";
+                setStatus(
+                  "That's several codes in the last hour, so we've paused sending for a bit. You can still book the free walkthrough or use the contact form below."
+                );
+              }
+              return;
+            }
+            // send_failed, rate_limited, or anything unexpected.
+            if (isResend) {
+              setCodeNote(
+                "We couldn't send a new code just now. Wait a moment, then tap 'Send a new code' to try again."
+              );
+              stopResendCooldown();
+            } else {
+              // The passed check was spent on the attempt (or the
+              // request never landed): reset to a fresh check and keep
+              // the visitor oriented with the plain wording.
+              resetTurnstile();
+              state = "verify";
+              setStatus(SEND_FAILED_MESSAGE);
+            }
+          },
+          function () {
+            // Network fault: same plain wording, never a raw error.
+            if (isResend) {
+              setCodeNote(
+                "We couldn't send a new code just now. Wait a moment, then tap 'Send a new code' to try again."
+              );
+              stopResendCooldown();
+            } else {
+              resetTurnstile();
+              state = "verify";
+              setStatus(SEND_FAILED_MESSAGE);
+            }
+          }
+        );
+    }
+
+    function enterCodeStep(email) {
+      state = "code";
+      codeSentEmail = email;
+      verifyGrant = null;
+      if (fieldsEl) fieldsEl.hidden = true;
+      if (codeEmailEl) codeEmailEl.textContent = email;
+      if (codeStepEl) codeStepEl.hidden = false;
+      if (codeInput) codeInput.value = "";
+      setCodeNote("");
+      startBtn.hidden = true;
+      endBtn.hidden = true;
+      if (codeCheckBtn) {
+        codeCheckBtn.disabled = false;
+        codeCheckBtn.textContent = "Check code and start";
+      }
+      setStatus("Your code is on its way — type it below to start.");
+      startResendCooldown(60);
+      if (codeInput) {
+        try {
+          codeInput.focus();
+        } catch (e) {}
+      }
+    }
+
+    // "Use a different email": back to the fields, with a fresh human
+    // check — the new address's first send needs one of its own. The
+    // typed name and email stay in the inputs to be corrected.
+    function changeEmail() {
+      stopResendCooldown();
+      if (codeStepEl) codeStepEl.hidden = true;
+      resetTurnstile();
+      state = "verify";
+      if (gateEl) gateEl.hidden = false;
+      busy.hidden = true;
+      endBtn.hidden = true;
+      startBtn.hidden = true;
+      setStatus("Before you start, one quick check to show you're human.");
+    }
+
+    function checkCode() {
+      if (state !== "code" || !config || !config.mintBaseUrl) return;
+      var code = codeInput ? codeInput.value.replace(/\D/g, "").slice(0, 6) : "";
+      if (code.length !== 6) {
+        setCodeNote(
+          "Type the 6-digit code from the email, then tap 'Check code and start'."
+        );
+        return;
+      }
+      if (codeCheckBtn) {
+        codeCheckBtn.disabled = true;
+        codeCheckBtn.textContent = "Checking…";
+      }
+      setCodeNote("");
+      fetchWithTimeout(
+        workerUrl(config.verifyCheckPath || "/verify-email/check"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ visitorEmail: codeSentEmail, code: code }),
+        },
+        CODE_REQUEST_TIMEOUT_MS
+      )
+        .then(function (res) {
+          return res
+            .json()
+            .catch(function () {
+              return {};
+            })
+            .then(function (data) {
+              return { status: res.status, data: data || {} };
+            });
+        })
+        .then(
+          function (result) {
+            var error = result.data.error || "";
+            if (result.status === 200 && result.data.grant) {
+              // Verified. Snapshot exactly what the service confirmed,
+              // then run the usual start with the grant attached.
+              verifyGrant = result.data.grant;
+              visitorEmailValue = result.data.visitorEmail || codeSentEmail;
+              visitorNameValue = sanitizeName(
+                nameInput ? nameInput.value : ""
+              );
+              stopResendCooldown();
+              if (codeStepEl) codeStepEl.hidden = true;
+              start();
+              return;
+            }
+            if (codeCheckBtn) {
+              codeCheckBtn.disabled = false;
+              codeCheckBtn.textContent = "Check code and start";
+            }
+            if (error === "wrong_code") {
+              var left =
+                typeof result.data.attemptsLeft === "number"
+                  ? result.data.attemptsLeft
+                  : null;
+              setCodeNote(
+                "That code doesn't match. Check the email and try again" +
+                  (left !== null
+                    ? " — you have " +
+                      left +
+                      (left === 1 ? " try" : " tries") +
+                      " left."
+                    : ".")
+              );
+              if (codeInput) codeInput.value = "";
+              return;
+            }
+            if (error === "code_expired") {
+              setCodeNote(
+                "That code has expired — codes last 10 minutes. Tap 'Send a new code' and we'll send a fresh one."
+              );
+              stopResendCooldown();
+              return;
+            }
+            if (error === "too_many_attempts") {
+              setCodeNote(
+                "Too many tries with that code, so we've cancelled it. Send a new code to try again."
+              );
+              if (codeInput) codeInput.value = "";
+              stopResendCooldown();
+              return;
+            }
+            setCodeNote(
+              "We couldn't check that code just now. Try again in a moment."
+            );
+          },
+          function () {
+            if (codeCheckBtn) {
+              codeCheckBtn.disabled = false;
+              codeCheckBtn.textContent = "Check code and start";
+            }
+            setCodeNote(
+              "We couldn't check that code just now. Try again in a moment."
+            );
+          }
+        );
     }
 
     function barDismissed() {
@@ -495,10 +842,7 @@
       var message = (err && err.message) || "";
       var statusCode = err && typeof err.status === "number" ? err.status : 0;
       if (statusCode === 429 || statusCode === 503 || statusCode === 403) {
-        return null; // busy path (403 = the human check was refused)
-      }
-      if (statusCode === 400) {
-        return "That email address doesn't look right. Check it, clear it, or leave it empty — then start again.";
+        return null; // busy path (403 = the mint was refused: no valid grant)
       }
       if (
         name === "MediaAccessError" ||
@@ -528,20 +872,19 @@
 
     function start() {
       if (state === "connecting" || state === "live") return;
-      // Gate guard: with a sitekey configured, no start without a fresh
-      // passed check (tokens are single-use and reset after each try).
-      // Route the visitor back to the check rather than minting blind.
-      if (config && config.turnstileSiteKey && !turnstileToken) {
+      // Gate guard: no start without a verification grant. The grant
+      // is issued only by the code check, so a start that arrives here
+      // without one (the "Start again" button after a conversation, a
+      // bar tap) routes back into the gate rather than minting blind.
+      if (!verifyGrant) {
         beginGate();
         if (state === "verify") {
           setStatus(
-            "The quick human check needs doing before Mira can start — it only takes a moment."
+            "The quick human check and the email code come first — they only take a moment."
           );
         }
         return;
       }
-      visitorNameValue = sanitizeName(nameInput ? nameInput.value : "");
-      visitorEmailValue = emailInput ? emailInput.value.trim() : "";
       startAttempted = true;
       transcriptLines = [];
       conversationId = newConversationId();
@@ -570,6 +913,7 @@
             tokenUrl: tokenUrl,
             sector: sector,
             turnstileToken: turnstileToken || "",
+            verifyGrant: verifyGrant,
             visitorName: visitorNameValue,
             visitorEmail: visitorEmailValue,
             video: video,
@@ -610,10 +954,10 @@
           var busyMessage = describeFailure(err);
           if (busyMessage === null) showBusy();
           else showFailed(busyMessage);
-          // The mint attempt spent the check token — except a 400,
-          // which the token service answers before verifying, so the
-          // passed check survives for the corrected retry.
-          if (!(err && err.status === 400)) resetTurnstile();
+          // The mint consumed the grant (single-use, spent whether the
+          // mint worked or not), so the whole gate resets: a retry
+          // verifies again from the top.
+          resetTurnstile();
         }
       );
     }
@@ -627,8 +971,28 @@
       onEnded();
     }
 
-    startBtn.addEventListener("click", start);
+    // The primary button wears two hats: at the fields stage it sends
+    // the code; everywhere else (Start again after a conversation or
+    // a failed start) it runs start(), which routes back into the
+    // gate when there is no grant.
+    startBtn.addEventListener("click", function () {
+      if (state === "ready") requestCode(false);
+      else start();
+    });
     endBtn.addEventListener("click", end);
+    if (codeCheckBtn) codeCheckBtn.addEventListener("click", checkCode);
+    if (codeResendBtn)
+      codeResendBtn.addEventListener("click", function () {
+        requestCode(true);
+      });
+    if (codeChangeBtn) codeChangeBtn.addEventListener("click", changeEmail);
+    if (codeInput)
+      codeInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          checkCode();
+        }
+      });
     if (nameInput) nameInput.addEventListener("input", refreshGate);
     if (emailInput) emailInput.addEventListener("input", refreshGate);
     if (barTalkBtn) barTalkBtn.addEventListener("click", talkFromBar);
