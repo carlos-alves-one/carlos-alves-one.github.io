@@ -163,7 +163,7 @@ export default function Greeter({ sector }: { sector: 'hospitality' | 'health' }
               <a href="#contact">write via the contact form</a> — Carlos replies by email.
             </p>
             <p className="gr-note">
-              Each conversation is capped at 15 minutes; a typical visit takes under
+              Each conversation is capped at 10 minutes; a typical visit takes under
               two. Mira is powered by Nuance Labs, which records and processes
               conversations, including your voice, under its{' '}
               <a
